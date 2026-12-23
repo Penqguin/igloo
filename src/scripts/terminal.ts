@@ -82,10 +82,6 @@ function setMode(mode: Mode): void {
     badge.style.backgroundColor = MODE_STYLE[mode].bg;
     badge.style.color = MODE_STYLE[mode].fg;
   }
-  const cursor = document.getElementById('tui-prompt-cursor');
-  if (cursor) {
-    cursor.style.opacity = mode === 'INSERT' ? '1' : '0.45';
-  }
   window.dispatchEvent(new CustomEvent('igloo:modechange', { detail: { mode } }));
 }
 

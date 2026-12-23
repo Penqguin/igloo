@@ -210,21 +210,6 @@ html[data-mode="VISUAL"] .tui-pane[data-selected="true"] {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-penguin-br-magenta) 35%, transparent);
 }
 
-/* Blinking orange terminal block cursor */
-@keyframes penguin-blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0.15; }
-}
-
-.tui-cursor {
-  display: inline-block;
-  width: 0.56em;
-  height: 1.1em;
-  background-color: var(--color-penguin-orange);
-  vertical-align: -0.18em;
-  animation: penguin-blink 1.05s step-end infinite;
-}
-
 /* Custom thin scrollbars */
 .tui-scroll::-webkit-scrollbar {
   width: 6px;
@@ -253,10 +238,6 @@ html[data-mode="VISUAL"] .tui-pane[data-selected="true"] {
 
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .tui-cursor {
-    animation: none;
-    opacity: 1;
-  }
   *,
   *::before,
   *::after {
