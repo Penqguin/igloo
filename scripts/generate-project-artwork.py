@@ -218,7 +218,7 @@ def render_igloo(frame: int) -> Image.Image:
     ramp = " .:-=+*#%@"
     cols, rows = 72, 37
     with Image.open(PORTRAIT) as source:
-        portrait = ImageOps.fit(source, (720, 720)).convert("L").resize((cols, rows), Image.Resampling.BOX)
+        portrait = ImageOps.fit(ImageOps.exif_transpose(source), (720, 720)).convert("L").resize((cols, rows), Image.Resampling.BOX)
     d.rectangle([36, 62, 262, 288], fill=hex_rgb(P["bg_dark"]), outline=hex_rgb(P["cyan"]))
     glyph = font(5)
     for y in range(rows):

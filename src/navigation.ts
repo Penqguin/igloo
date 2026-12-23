@@ -78,8 +78,8 @@ export const projects: Project[] = [
     description:
       'A modern Astro-based static site generator portfolio with TypeScript, Tailwind CSS, and responsive design.',
     image: '/project-thumbnails/igloo.jpg',
-    artwork: '/project-artwork/igloo.webp?v=eabf7f41',
-    artworkAnim: '/project-artwork/igloo-anim.webp?v=f3f5892d',
+    artwork: '/project-artwork/igloo.webp?v=44ba8b91',
+    artworkAnim: '/project-artwork/igloo-anim.webp?v=b6bdd23f',
     date: '2025',
     featured: true,
     github: 'https://github.com/Penqguin/igloo',
