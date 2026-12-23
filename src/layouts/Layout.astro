@@ -12,14 +12,13 @@ interface Props {
 }
 
 const { title = 'Michael Maddison', description = "Penqguin's Portfolio Terminal" } = Astro.props;
-const fullTitle = title === 'Home' ? 'Michael Maddison — igloo' : `${title} — igloo`;
+const fullTitle = title === 'Home' ? 'Michael Maddison | igloo' : `${title} | igloo`;
 ---
 
 <!doctype html>
 <html lang="en" data-surface="glass" data-mode="NORMAL">
   <head>
     <link rel="icon" href="/assets/favicons/igloo-logo.svg" type="image/svg+xml" />
-    <link rel="preload" href="/assets/backgrounds/nord_valley.webp" as="image" type="image/webp" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
