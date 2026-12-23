@@ -1,7 +1,7 @@
 name = "igloo"
 main = "@astrojs/cloudflare/entrypoints/server"
 compatibility_date = "2026-12-01"
-compatibility_flags = ["nodejs_compat"]
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 
 workers_dev = true
 routes = [{ pattern = "penqguin.com/*", zone_name = "penqguin.com" }]
