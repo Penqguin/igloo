@@ -7,7 +7,7 @@ site:
 metadata:
   title:
     default: 'Michael M'
-    template: '%s — Portfolio'
+    template: '%s | Portfolio'
   description: 'My Dev Portfolio'
   robots:
     index: true

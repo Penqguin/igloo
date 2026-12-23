@@ -585,14 +585,14 @@ function runCommand(rawInput: string, sigil: ':' | '/' = ':'): void {
     case 'whoami':
       showOutput(
         ':whoami',
-        `<span class="text-penguin-cyan">visitor@igloo</span> — browsing Michael Maddison's portfolio terminal (mode: ${currentMode}, surface: ${getSurface()}).`
+        `<span class="text-penguin-cyan">visitor@igloo</span>: browsing Michael Maddison's portfolio terminal (mode: ${currentMode}, surface: ${getSurface()}).`
       );
       break;
 
     case 'sudo':
       showOutput(
         ':sudo',
-        `<span class="text-penguin-red">permission denied:</span> visitor is not in the sudoers file. This portfolio is strictly read-only — try <span class="text-penguin-orange">help</span> or <span class="text-penguin-orange">penguin</span> instead.`
+        `<span class="text-penguin-red">permission denied:</span> visitor is not in the sudoers file. This portfolio is strictly read-only. Try <span class="text-penguin-orange">help</span> or <span class="text-penguin-orange">penguin</span> instead.`
       );
       break;
 
@@ -669,7 +669,7 @@ async function updateVisitorCount(): Promise<void> {
     }
   } catch {
     delete el.dataset.loaded;
-    el.textContent = '—';
+    el.textContent = '-';
   }
 }
 
