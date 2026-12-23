@@ -25,3 +25,10 @@ pnpm-debug.log*
 
 # Wrangler local state (platformProxy)
 .wrangler/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Local Astro server and generated types
+.astro/

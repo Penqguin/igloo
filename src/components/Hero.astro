@@ -1,8 +1,7 @@
 ---
+import { themeNames } from '../themes';
 import { Icon } from 'astro-icon/components';
 
-// Hero component accepting data via props
-// Structure: Two-column grid (responsive: stack on mobile)
 interface Props {
   headline: string;
   subheadline: string;
@@ -11,74 +10,143 @@ interface Props {
   socialLinks?: Array<{ label: string; url: string; icon?: string }>;
 }
 
-const {
-  headline,
-  subheadline,
-  bio,
-  profileImage,
-  socialLinks = [],
-} = Astro.props;
+const { headline, subheadline, bio, profileImage, socialLinks = [] } = Astro.props;
+
+const neofetchRows = [
+  { key: 'Role', value: subheadline, color: 'var(--color-penguin-cyan)' },
+  { key: 'School', value: 'University of Waterloo · Honours Math', color: 'var(--color-penguin-fg)' },
+  { key: 'Focus', value: 'Systems Development · Data Science', color: 'var(--color-penguin-fg)' },
+  { key: 'Location', value: 'Toronto, ON', color: 'var(--color-penguin-green)' },
+  { key: 'Stack', value: 'Rust · C++ · TypeScript · Python · Astro', color: 'var(--color-penguin-br-cyan)' },
+  { key: 'Shell', value: 'ghostty · tmux · nvim', color: 'var(--color-penguin-br-magenta)' },
+];
+
+const swatches = ['var(--color-penguin-black)', 'var(--color-penguin-red)', 'var(--color-penguin-green)', 'var(--color-penguin-yellow)', 'var(--color-penguin-blue)', 'var(--color-penguin-magenta)', 'var(--color-penguin-cyan)', 'var(--color-penguin-orange)'];
 ---
 
-<section class="bg-bg-dark text-text-dim py-16 md:py-24">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-      <!-- Left Column: Text Content -->
-      <div class="order-2 md:order-1">
-        {/* Headline */}
-        <h1 class="text-4xl md:text-5xl font-bold text-text-header mb-2 leading-tight">
-          {headline}
-        </h1>
+<section class="mb-8">
+  <div class="tui-pane neofetch p-4 sm:p-6 lg:p-7">
+    <span class="tui-pane-title">neofetch :: michael@igloo</span>
 
-        {/* Sub-headline */}
-        <h2 class="text-xl md:text-2xl text-text-highlight mb-6 font-medium">
-          {subheadline}
-        </h2>
-
-        {/* Bio Paragraph */}
-        <p class="text-base md:text-lg leading-relaxed text-text-dim mb-8 max-w-md">
-          {bio}
-        </p>
-
-        {/* Social Links - Icons */}
-        {socialLinks.length > 0 && (
-          <div class="flex gap-6">
-            {socialLinks.map((link) => (
-              <a
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-text-dim hover:text-text-highlight transition-colors duration-200"
-                aria-label={link.label}
-              >
-                {link.label === 'GitHub' && (
-                  <Icon name="mdi:github" class="w-6 h-6" />
-                )}
-                {link.label === 'LinkedIn' && (
-                  <Icon name="mdi:linkedin" class="w-6 h-6" />
-                )}
-              </a>
-            ))}
-          </div>
+    <div class="grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-6 lg:gap-10 items-center mt-2">
+      <!-- Left: ASCII Penguin (toggleable to original profile photo) -->
+      <div class="flex flex-col items-center lg:items-start gap-2">
+        {profileImage && (
+          <>
+            <div class="border border-penguin-cyan bg-penguin-bg-dark p-1 w-48 h-48 sm:w-56 sm:h-56">
+              <div class="relative size-full overflow-hidden [container-type:size]">
+                <img id="hero-photo-view" src={profileImage} alt="Crocheted penguin in a green scarf" class="size-full object-cover" />
+                <pre id="hero-ascii-view" role="img" aria-label="ASCII rendering of the crocheted penguin"
+                  class="hidden absolute inset-0 text-penguin-cyan font-mono whitespace-pre"
+                  style="font-size:calc(100cqw / var(--cols) / 0.6);line-height:calc(100cqh / var(--rows))"></pre>
+              </div>
+            </div>
+          <button
+            type="button"
+            id="hero-media-toggle"
+            class="text-[11px] px-2 py-0.5 border border-penguin-border text-penguin-muted hover:border-penguin-cyan hover:text-penguin-cyan cursor-pointer transition-colors"
+          >
+            [toggle ascii]
+          </button>
+          </>
         )}
       </div>
 
-      <!-- Right Column: Profile Picture -->
-      {profileImage && (
-        <div class="order-1 md:order-2 flex justify-center md:justify-end">
-          <div class="relative">
-            <div class="w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-100 lg:h-100 rounded-lg overflow-hidden border-4 border-accent shadow-lg">
-              <img
-                src={profileImage}
-                alt="Profile"
-                class="w-full h-full object-cover"
-              />
-            </div>
-            {/* Decorative accent */}
-            <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-bg-card rounded-lg opacity-50"></div>
-          </div>
+      <!-- Right: Neofetch Bio & Links -->
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+          <h1 class="text-xl sm:text-2xl font-bold text-penguin-blue">
+            michael<span class="text-penguin-dim-text">@</span>igloo
+          </h1>
+          <span class="text-[11px] text-penguin-dim-text"><span id="theme-hex">#1a1b26</span> · <span id="theme-opacity">90%</span></span>
         </div>
-      )}
+        <div class="border-b border-penguin-border mb-3"></div>
+
+        <dl class="space-y-1.5 text-xs sm:text-sm mb-4">
+          {neofetchRows.map((row) => (
+            <div class="grid grid-cols-[5.5rem_1fr] sm:grid-cols-[6.5rem_1fr] gap-2">
+              <dt class="text-penguin-orange font-semibold">{row.key}:</dt>
+              <dd style={`color: ${row.color};`} class="break-words">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <p class="text-xs sm:text-sm text-penguin-muted leading-relaxed mb-4 max-w-2xl">
+          <span class="tui-chevron mr-1.5">&gt;</span>{headline} {bio}
+        </p>
+
+        <!-- Terminal palette -->
+        <div class="flex flex-wrap items-center gap-1.5 mb-5">
+          <select id="theme-picker" aria-label="Colour theme" class="bg-penguin-bg-dark text-penguin-cyan text-xs cursor-pointer px-1 py-1">
+            {themeNames.map(name => <option value={name}>{name}</option>)}
+          </select>
+          {swatches.map((hex) => (
+            <span class="w-5 h-3 border border-penguin-border" style={`background-color: ${hex};`}></span>
+          ))}
+        </div>
+
+        <!-- Actions & Social Links -->
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <a
+            href="/projects"
+            class="px-3 py-1.5 bg-penguin-blue text-penguin-black font-bold hover:bg-penguin-br-cyan transition-colors"
+          >
+            2:projects →
+          </a>
+          <a
+            href="/about"
+            class="px-3 py-1.5 border border-penguin-border text-penguin-fg hover:border-penguin-cyan hover:text-penguin-cyan transition-colors"
+          >
+            3:about
+          </a>
+          {socialLinks.map((link) => (
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-penguin-border text-penguin-muted hover:border-penguin-cyan hover:text-penguin-cyan transition-colors"
+              aria-label={link.label}
+            >
+              {link.label === 'GitHub' && <Icon name="mdi:github" class="w-4 h-4" />}
+              {link.label === 'LinkedIn' && <Icon name="mdi:linkedin" class="w-4 h-4" />}
+              <span>{link.label}</span>
+            </a>
+          ))}
+          <span class="text-penguin-dim-text hidden sm:inline ml-auto">
+            press <kbd class="px-1 border border-penguin-border text-penguin-orange">?</kbd> for keys
+          </span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  import { renderAsciiFromImg } from '../scripts/ascii';
+
+  async function initHeroToggle() {
+    const btn = document.getElementById('hero-media-toggle');
+    const ascii = document.getElementById('hero-ascii-view');
+    const photo = document.getElementById('hero-photo-view');
+    if (!(btn instanceof HTMLButtonElement) || !ascii || !(photo instanceof HTMLImageElement) || btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+    btn.disabled = true;
+    if (!await renderAsciiFromImg(photo, photo.src, ascii, true)) {
+      btn.hidden = true;
+      return;
+    }
+    btn.disabled = false;
+    photo.classList.add('hidden');
+    ascii.classList.remove('hidden');
+    btn.textContent = '[toggle photo]';
+    let showingPhoto = false;
+    btn.addEventListener('click', () => {
+      showingPhoto = !showingPhoto;
+      ascii.classList.toggle('hidden', showingPhoto);
+      photo.classList.toggle('hidden', !showingPhoto);
+      btn.textContent = showingPhoto ? '[toggle ascii]' : '[toggle photo]';
+    });
+  }
+  initHeroToggle();
+  document.addEventListener('astro:page-load', initHeroToggle);
+</script>

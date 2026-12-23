@@ -1,6 +1,5 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
-import rehypeExternalLinks from 'rehype-external-links';
 
 import icon from 'astro-icon';
 import cloudflare from '@astrojs/cloudflare';
@@ -9,13 +8,12 @@ import cloudflare from '@astrojs/cloudflare';
 export default defineConfig({
   output: 'server',
   adapter: cloudflare({
-    platformProxy: { enabled: true, configPath: 'wrangler.toml' },
+    imageService: 'passthrough',
   }),
   vite: {
     plugins: [tailwindcss()],
+    // External modules avoid the router's data: script fallback under CSP.
+    build: { assetsInlineLimit: 0 },
   },
-  markdown: {
-    rehypePlugins: [[rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] }]],
-  },
-  integrations: [icon()]
+  integrations: [icon({ include: { mdi: ['home', 'github', 'linkedin'] } })]
 });

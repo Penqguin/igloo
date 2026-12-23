@@ -1,46 +1,48 @@
 ---
 ---
 
-<div class="bg-[#3B4252] border border-[#434C5E] rounded-lg p-6 hover:border-[#88C0D0] transition-colors duration-200 flex flex-col items-center justify-center">
-  <div class="mb-3 text-center">
-    <p class="text-base font-semibold text-[#E5E9F0]">Tic Tac Toe</p>
-    <div class="flex justify-center gap-4 mt-1">
-      <div>
-        <p class="text-xl font-bold text-[#88C0D0]" id="sessionWins">0</p>
-        <p class="text-[#D8DEE9] text-[10px] uppercase tracking-wider">Session</p>
-      </div>
-      <div class="w-px bg-[#434C5E] h-8 self-center"></div>
-      <div>
-        <p class="text-xl font-bold text-[#81A1C1]" id="globalWins">0</p>
-        <p class="text-[#D8DEE9] text-[10px] uppercase tracking-wider">Global</p>
-      </div>
+<div class="tui-pane p-4 flex flex-col items-center justify-between gap-2">
+  <span class="tui-pane-title">game :: tictactoe</span>
+
+  <div class="flex items-center justify-center gap-5 mt-1 text-center">
+    <div>
+      <p class="text-lg font-bold text-penguin-cyan" id="sessionWins">0</p>
+      <p class="text-penguin-dim-text text-[10px] uppercase tracking-wider">session</p>
+    </div>
+    <div class="w-px bg-penguin-border h-7"></div>
+    <div>
+      <p class="text-lg font-bold text-penguin-blue" id="globalWins">0</p>
+      <p class="text-penguin-dim-text text-[10px] uppercase tracking-wider">global</p>
     </div>
   </div>
 
   <!-- Compact Game Board -->
-  <div class="grid grid-cols-3 gap-1 bg-[#2E3440] p-1 rounded mb-3" id="gameBoard">
+  <div class="grid grid-cols-3 gap-1 bg-penguin-bg-dark p-1 border border-penguin-border" id="gameBoard">
     {[...Array(9)].map((_, i) => (
       <button
-        class="w-10 h-10 bg-[#434C5E] border border-[#5E81AC] rounded text-sm font-bold text-[#E5E9F0] hover:bg-[#5E81AC] transition-colors duration-200"
+        type="button"
+        class="w-10 h-10 bg-penguin-bg border border-penguin-border text-sm font-bold text-penguin-fg hover:border-penguin-cyan hover:bg-penguin-panel transition-colors cursor-pointer disabled:cursor-default"
         data-index={i}
+        aria-label={`Cell ${i + 1}`}
       ></button>
     ))}
   </div>
 
-  <p class="text-[#88C0D0] text-xs text-center mb-3 h-4" id="gameStatus">Your turn</p>
+  <p class="text-penguin-cyan text-xs text-center h-4" id="gameStatus">Your turn</p>
 
   <button
+    type="button"
     id="resetBtn"
-    class="px-3 py-1 bg-[#88C0D0] text-[#2E3440] rounded text-xs font-semibold hover:bg-[#81A1C1] transition-colors duration-200 w-full mb-2"
+    class="px-3 py-1 bg-penguin-blue text-penguin-black text-xs font-bold hover:bg-penguin-br-cyan transition-colors w-full cursor-pointer"
   >
-    New Game
+    new game
   </button>
 
-  <a 
-    href="https://github.com/JasonLovesDoggo/abacus" 
-    target="_blank" 
-    rel="noopener noreferrer" 
-    class="text-[9px] text-[#D8DEE9] opacity-40 hover:opacity-100 hover:text-[#88C0D0] transition-all self-end"
+  <a
+    href="https://github.com/JasonLovesDoggo/abacus"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="text-[9px] text-penguin-dim-text hover:text-penguin-cyan transition-colors self-end"
   >
     Powered by Abacus
   </a>
@@ -48,16 +50,21 @@
 
 <script is:inline>
   window.initTicTacToe = async function initTicTacToe() {
+    const gameBoard = document.getElementById('gameBoard');
+    const resetBtn = document.getElementById('resetBtn');
+    if (!gameBoard || !resetBtn || gameBoard.dataset.bound === 'true') return;
+    gameBoard.dataset.bound = 'true';
+
     const TicTacToe = {
       board: ['', '', '', '', '', '', '', '', ''],
       gameActive: true,
       isPlayerTurn: true,
       sessionWins: 0,
+      botTimer: null,
       winConditions: [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],
 
       async updateGlobalWins() {
         try {
-          // Use local API route instead of direct Abacus API
           const res = await fetch('/api/tic-tac-toe.json?action=get');
           const data = await res.json();
           const winCountEl = document.getElementById('globalWins');
@@ -73,7 +80,6 @@
         if (sessionWinsEl) sessionWinsEl.textContent = this.sessionWins;
 
         try {
-          // Use local API route instead of direct Abacus API
           const res = await fetch('/api/tic-tac-toe.json', { method: 'POST' });
           const data = await res.json();
           const winCountEl = document.getElementById('globalWins');
@@ -94,11 +100,14 @@
       },
 
       updateBoard() {
-        const gameBoard = document.getElementById('gameBoard');
-        const buttons = gameBoard.querySelectorAll('button');
+        const boardEl = document.getElementById('gameBoard');
+        if (!boardEl) return;
+        const buttons = boardEl.querySelectorAll('button');
         buttons.forEach((btn, i) => {
-          btn.textContent = this.board[i];
-          btn.disabled = this.board[i] !== '';
+          const val = this.board[i];
+          btn.textContent = val;
+          btn.style.color = val === 'X' ? 'var(--color-penguin-cyan)' : val === 'O' ? 'var(--color-penguin-orange)' : 'var(--color-penguin-fg)';
+          btn.disabled = val !== '';
         });
       },
 
@@ -107,32 +116,29 @@
         const available = this.getAvailableMoves();
         if (available.length === 0) return;
 
-        // Try to win
-        for (let move of available) {
+        for (const move of available) {
           this.board[move] = 'O';
           if (this.checkWin('O')) {
             this.updateBoard();
-            gameStatus.textContent = 'Bot wins! \u{F06A9}';
+            if (gameStatus) gameStatus.textContent = 'Bot wins!';
             this.gameActive = false;
             return;
           }
           this.board[move] = '';
         }
 
-        // Try to block player win
-        for (let move of available) {
+        for (const move of available) {
           this.board[move] = 'X';
           if (this.checkWin('X')) {
             this.board[move] = 'O';
             this.updateBoard();
-            gameStatus.textContent = 'Your turn';
+            if (gameStatus) gameStatus.textContent = 'Your turn';
             this.isPlayerTurn = true;
             return;
           }
           this.board[move] = '';
         }
 
-        // Prefer center, then corners, then random
         if (available.includes(4)) {
           this.board[4] = 'O';
         } else {
@@ -142,59 +148,74 @@
 
         this.updateBoard();
         this.isPlayerTurn = true;
-        gameStatus.textContent = 'Your turn';
+        if (gameStatus) gameStatus.textContent = 'Your turn';
+      },
+
+      cancelBotMove() {
+        if (this.botTimer !== null) {
+          clearTimeout(this.botTimer);
+          this.botTimer = null;
+        }
       },
 
       reset() {
+        this.cancelBotMove();
         this.board = ['', '', '', '', '', '', '', '', ''];
         this.gameActive = true;
         this.isPlayerTurn = true;
-        document.getElementById('gameStatus').textContent = 'Your turn';
+        const gameStatus = document.getElementById('gameStatus');
+        if (gameStatus) gameStatus.textContent = 'Your turn';
         this.updateBoard();
       },
 
       async handleClick(e) {
-        const gameBoard = document.getElementById('gameBoard');
-        const resetBtn = document.getElementById('resetBtn');
+        const boardEl = document.getElementById('gameBoard');
         const gameStatus = document.getElementById('gameStatus');
-
-        if (!this.gameActive || !this.isPlayerTurn) return;
+        if (!boardEl || !this.gameActive || !this.isPlayerTurn) return;
         const btn = e.target.closest('button');
-        if (!btn || btn === resetBtn) return;
+        if (!btn) return;
 
-        const index = Array.from(gameBoard.querySelectorAll('button')).indexOf(btn);
-        if (this.board[index] !== '') return;
+        const index = Array.from(boardEl.querySelectorAll('button')).indexOf(btn);
+        if (index < 0 || this.board[index] !== '') return;
 
         this.board[index] = 'X';
         this.updateBoard();
 
         if (this.checkWin('X')) {
-          gameStatus.textContent = 'You win! \u{F1056}';
+          if (gameStatus) gameStatus.textContent = 'You win!';
           await this.incrementWins();
           this.gameActive = false;
           return;
         }
 
         if (this.getAvailableMoves().length === 0) {
-          gameStatus.textContent = 'Draw! \u{F1218}';
+          if (gameStatus) gameStatus.textContent = 'Draw!';
           this.gameActive = false;
           return;
         }
 
         this.isPlayerTurn = false;
-        gameStatus.textContent = 'Bot...';
-        setTimeout(() => this.botMove(), 500);
+        if (gameStatus) gameStatus.textContent = 'Bot...';
+        this.cancelBotMove();
+        this.botTimer = setTimeout(() => {
+          this.botTimer = null;
+          if (!this.gameActive || this.isPlayerTurn) return;
+          this.botMove();
+        }, 380);
       },
     };
 
-    const gameBoard = document.getElementById('gameBoard');
-    const resetBtn = document.getElementById('resetBtn');
-
+    window.__iglooCancelTttTimer = () => TicTacToe.cancelBotMove();
     await TicTacToe.updateGlobalWins();
-    gameBoard.addEventListener('click', (e) => TicTacToe.handleClick.call(TicTacToe, e));
+    gameBoard.addEventListener('click', (e) => TicTacToe.handleClick(e));
     resetBtn.addEventListener('click', () => TicTacToe.reset());
   };
 
+  if (!window.__iglooTttBound) {
+    window.__iglooTttBound = true;
+    document.addEventListener('astro:before-swap', () => window.__iglooCancelTttTimer?.());
+    document.addEventListener('astro:page-load', () => window.initTicTacToe?.());
+  }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', window.initTicTacToe);
   } else {

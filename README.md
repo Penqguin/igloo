@@ -2,6 +2,14 @@
 
 Built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com).
 
+## Local development and Workers
+
+Use `nvm use` and `pnpm install --frozen-lockfile`. Astro 7 requires Node 22.23.4 or newer.
+Run `pnpm dev` for development or `pnpm build && pnpm preview` to test the built Worker locally.
+The Worker serves static files through ASSETS and stores the commit snapshot in SESSION KV.
+Check the generated configuration with `pnpm exec wrangler deploy --dry-run` after building.
+`pnpm deploy` rebuilds and publishes the Worker. The Worker route in `wrangler.toml` serves penqguin.com.
+
 ## 📁 Project Structure
 
 ```

@@ -1,0 +1,124 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { Icon } from 'astro-icon/components';
+---
+
+<Layout title="Resume" description="Michael Maddison — Resume">
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-[#e2e2e3] flex items-center gap-2">
+        <span class="tui-chevron">&gt;</span>
+        <span>resume</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-[#a9b1d6] mt-1">
+        Education, experience, and technical skills. Print-friendly layout.
+      </p>
+    </div>
+    <button
+      type="button"
+      id="resume-print-btn"
+      class="print:hidden px-3 py-1.5 bg-[#7aa2f7] text-[#15161e] text-xs font-bold hover:bg-[#89ddff] transition-colors cursor-pointer"
+    >
+      print / save PDF
+    </button>
+  </div>
+
+  <article class="tui-pane tui-pane-active p-5 sm:p-7 space-y-6 text-xs sm:text-sm">
+    <span class="tui-pane-title">cv :: michael_maddison.md</span>
+
+    <!-- Header -->
+    <header class="border-b border-[#3b4261] pb-4 mt-1 flex flex-wrap items-baseline justify-between gap-3">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#e2e2e3]">Michael Maddison</h2>
+        <p class="text-[#73daca] text-xs sm:text-sm mt-0.5">Developer &amp; Student — Toronto, ON</p>
+      </div>
+      <div class="flex flex-wrap gap-3 text-xs">
+        <a
+          href="https://github.com/penqguin"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 text-[#7aa2f7] hover:text-[#89ddff]"
+        >
+          <Icon name="mdi:github" class="w-4 h-4" />
+          github.com/penqguin
+        </a>
+        <a
+          href="https://linkedin.com/in/michaelpanmaddison"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 text-[#7aa2f7] hover:text-[#89ddff]"
+        >
+          <Icon name="mdi:linkedin" class="w-4 h-4" />
+          LinkedIn
+        </a>
+      </div>
+    </header>
+
+    <!-- Education -->
+    <section>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-[#ff9e64] mb-3">Education</h3>
+      <div class="border-l-2 border-[#73daca] pl-4">
+        <div class="flex flex-wrap justify-between gap-2">
+          <p class="font-bold text-[#e2e2e3]">Bachelor of Mathematics, Honours Math</p>
+          <span class="text-xs text-[#8590b8]">Sep 2026 – Jun 2031 (expected)</span>
+        </div>
+        <p class="text-xs text-[#73daca]">University of Waterloo — Waterloo, ON</p>
+        <p class="text-xs text-[#a9b1d6] mt-1">Studying Honours Mathematics with a focus on systems development and data science.</p>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-[#ff9e64] mb-3">Experience</h3>
+      <div class="space-y-4">
+        <div class="border-l-2 border-[#7aa2f7] pl-4">
+          <div class="flex flex-wrap justify-between gap-2">
+            <p class="font-bold text-[#e2e2e3]">Software Developer</p>
+            <span class="text-xs text-[#8590b8]">May 2025 – Sep 2025</span>
+          </div>
+          <p class="text-xs text-[#73daca]">MasteryLab — Remote</p>
+          <p class="text-xs text-[#a9b1d6] mt-1">Engineered scalable, AI-powered tutoring tools for enterprise clients, integrating LLMs and API workflows to deliver real-time, adaptive feedback.</p>
+        </div>
+
+        <div class="border-l-2 border-[#7aa2f7] pl-4">
+          <div class="flex flex-wrap justify-between gap-2">
+            <p class="font-bold text-[#e2e2e3]">Web Tester</p>
+            <span class="text-xs text-[#8590b8]">Sep 2024 – Jan 2025</span>
+          </div>
+          <p class="text-xs text-[#73daca]">Savi Finance — Remote</p>
+          <p class="text-xs text-[#a9b1d6] mt-1">Designed, developed and executed automated UI and API test scripts, identifying and tracking bugs before pushing to production.</p>
+        </div>
+
+        <div class="border-l-2 border-[#7aa2f7] pl-4">
+          <div class="flex flex-wrap justify-between gap-2">
+            <p class="font-bold text-[#e2e2e3]">Swim Instructor</p>
+            <span class="text-xs text-[#8590b8]">Jun 2024 – Jun 2026</span>
+          </div>
+          <p class="text-xs text-[#73daca]">City of Toronto — Toronto, ON</p>
+          <p class="text-xs text-[#a9b1d6] mt-1">Instructed and evaluated 300+ students across all age demographics, progressing complete beginners to certified assistant lifeguards.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-[#ff9e64] mb-3">Technical Skills</h3>
+      <div class="space-y-2 text-xs text-[#a9b1d6]">
+        <p><strong class="text-[#e2e2e3]">Languages:</strong> C++, Python, TypeScript, JavaScript, Rust, SQL, Bash, HTML/CSS</p>
+        <p><strong class="text-[#e2e2e3]">Frameworks &amp; Tools:</strong> React, Node.js, REST APIs, Git, OpenCV, PyTest, Docker, Cloudflare</p>
+        <p><strong class="text-[#e2e2e3]">Systems &amp; Engineering:</strong> macOS APIs, LLM Integrations, UI/API Test Automation, Caching &amp; Data Pipelines, Asynchronous Programming, CI/CD</p>
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<script>
+  function initResumePrint() {
+    const btn = document.getElementById('resume-print-btn');
+    if (!btn || btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+    btn.addEventListener('click', () => window.print());
+  }
+  initResumePrint();
+  document.addEventListener('astro:page-load', initResumePrint);
+</script>

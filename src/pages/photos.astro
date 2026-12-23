@@ -1,34 +1,59 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ImageGallery from '../components/ImageGallery.astro';
-import { Icon } from 'astro-icon/components';
 
-// Define the Photos images
 const images = [
-	{
-		url: '/snowboardTracking/Slopes 20260114 Mount St. Louis Moonstone Runs and Lifts.png',
-		caption: 'Mount St. Louis Moonstone - Jan 14, 2026',
-		date: 'Jan 14, 2026',
-	},
+  { url: '/photos/IMG_2220.jpg', width: 1741, height: 1306, caption: 'Temple hall behind a wooden railing' },
+  { url: '/photos/IMG_0735.jpg', width: 980, height: 1306, caption: 'Hillside pagoda overlooking the city' },
+  { url: '/photos/IMG_2285.jpg', width: 980, height: 1306, caption: 'Roses beneath a mountain veiled in clouds' },
+  { url: '/photos/IMG_0867.jpg', width: 1741, height: 1306, caption: 'Sunlight above the clouds' },
+  { url: '/photos/IMG_0879.jpg', width: 980, height: 1306, caption: 'Plane over the islands at sunset' },
+  { url: '/photos/IMG_1550.jpg', width: 1741, height: 1306, caption: 'Streetcar passing at dusk' },
+  { url: '/photos/IMG_1538.jpg', width: 980, height: 1306, caption: 'Waterfront towers framed by branches' },
+  { url: '/photos/IMG_1508.jpg', width: 1741, height: 1306, caption: 'Sunset through flowering trees' },
+  { url: '/photos/IMG_1502.jpg', width: 1741, height: 1306, caption: 'Canopy of pink cherry blossoms' },
+  { url: '/photos/IMG_1491.jpg', width: 1741, height: 1306, caption: 'Three ducks beneath overhanging branches' },
+  { url: '/photos/IMG_1488.jpg', width: 980, height: 1306, caption: 'Lone bird perched in a pond' },
+  { url: '/photos/IMG_1479.jpg', width: 1741, height: 1306, caption: 'Mallard among rippling reflections' },
+  { url: '/photos/IMG_1467.jpg', width: 980, height: 1306, caption: 'White cherry blossoms up close' },
+  { url: '/photos/IMG_9700.jpg', width: 871, height: 1306, caption: 'Swan by the shore at sunset' },
+  { url: '/photos/IMG_9694.jpg', width: 871, height: 1306, caption: 'Golden reflections of lakeside towers' },
+  { url: '/photos/IMG_2040.jpg', width: 980, height: 1306, caption: 'Looking up at office towers from the street' },
+  { url: '/photos/IMG_0218.jpg', width: 166, height: 222, caption: 'Lantern-lit storefront' },
+  { url: '/photos/IMG_1940.jpg', width: 980, height: 1306, caption: 'Evening walk down a Shibuya side street' },
+  { url: '/photos/IMG_1962.jpg', width: 980, height: 1306, caption: 'Tokyo Skytree glowing through mist and wires' },
+  { url: '/photos/IMG_2041.jpg', width: 980, height: 1306, caption: 'Swan on the water near a bridge' },
+  { url: '/photos/IMG_2050.jpg', width: 980, height: 1306, caption: 'Castle turret reflected in the moat' },
+  { url: '/photos/IMG_2062.jpg', width: 980, height: 1306, caption: 'Illuminated izakaya signs at night' },
+  { url: '/photos/IMG_2087.jpg', width: 1741, height: 1306, caption: 'Glass wind chime against paper lanterns' },
+  { url: '/photos/IMG_0341.jpg', width: 980, height: 1306, caption: 'Inscribed stone in the forest' },
+  { url: '/photos/IMG_2156.jpg', width: 980, height: 1306, caption: 'River cascading beneath a bridge at dusk' },
+  { url: '/photos/IMG_2128.jpg', width: 980, height: 1306, caption: 'City rooftops framed by leaves' },
+  { url: '/photos/IMG_0517.jpg', width: 980, height: 1306, caption: 'Red flowers projected across mirrored walls' },
+  { url: '/photos/IMG_0544.jpg', width: 980, height: 1306, caption: 'Boats moored below wooded hills' },
+  { url: '/photos/IMG_2194.jpg', width: 980, height: 1306, caption: 'Sunlit riverbank and hillside path' },
+  { url: '/photos/IMG_2182.jpg', width: 1741, height: 1306, caption: 'Long bridge across still water' },
+  { url: '/photos/IMG_2187.jpg', width: 980, height: 1306, caption: 'Sunset reflected in the river' },
+  { url: '/photos/IMG_0592.jpg', width: 980, height: 1306, caption: 'Ivy-covered tree in a bamboo grove' },
+  {
+    url: '/snowboardTracking/Slopes 20260114 Mount St. Louis Moonstone Runs and Lifts.png', width: 1080, height: 1920,
+    caption: 'Mount St. Louis Moonstone - Jan 14, 2026',
+    date: 'Jan 14, 2026',
+  },
 ];
 ---
 
-<Layout title="Photos" description="Photos photos and videos">
-	<main class="bg-bg-dark min-h-screen py-16">
-		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-			{/* Header */}
-			<div class="mb-12">
-				<div class="flex items-center gap-3 mb-4">
-					<Icon name="mdi:camera" class="text-4xl md:text-5xl text-text-highlight"></Icon>
-					<h1 class="text-4xl md:text-5xl font-bold text-text-header">Photos</h1>
-				</div>
-				<p class="text-lg text-text-dim max-w-2xl">
-					My snowboarding tracking and photos.
-				</p>
-			</div>
+<Layout title="Photos" description="Travel, wildlife, city scenes and snowboarding.">
+  <div class="mb-5">
+    <h1 class="text-xl sm:text-2xl font-bold text-penguin-fg flex items-center gap-2">
+      <span class="tui-chevron">&gt;</span>
+      <span>photos</span>
+      <span class="text-xs font-normal text-penguin-dim-text">({images.length} items)</span>
+    </h1>
+    <p class="text-xs sm:text-sm text-penguin-muted mt-1">
+      Travel, wildlife, city scenes and snowboarding. Toggle <span class="text-penguin-cyan">[ascii]</span> or press <span class="text-penguin-orange">Enter</span> for terminal ASCII view.
+    </p>
+  </div>
 
-			{/* Gallery */}
-			<ImageGallery images={images} />
-		</div>
-	</main>
+  <ImageGallery images={images} />
 </Layout>

@@ -1,6 +1,23 @@
 @import 'tailwindcss';
 @plugin "@tailwindcss/typography";
 
+/* Self-hosted JetBrainsMono Nerd Font Mono subset (SIL OFL 1.1; see /fonts/JetBrainsMono-OFL.txt) */
+@font-face {
+  font-family: 'JetBrainsMono IG';
+  src: url('/fonts/JetBrainsMonoNerdFontMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrainsMono IG';
+  src: url('/fonts/JetBrainsMonoNerdFontMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Nerd Font symbols, subset to only the glyphs used on the site */
 @font-face {
   font-family: 'Igloo NF';
@@ -10,35 +27,285 @@
   font-display: swap;
 }
 
-@theme {
-  --font-roboto-mono: "Roboto Mono", "Igloo NF", monospace;
-  
-  /* Nord Color Palette */
-  --color-nord-0: #2e3440; /* Polar Night - Darkest */
-  --color-nord-1: #3b4252; /* Polar Night - Medium */
-  --color-nord-2: #434c5e; /* Polar Night - Lightest */
-  --color-nord-3: #4c566a; /* Polar Night - Selection/Lighter */
-  --color-nord-4: #d8dee9; /* Snow Storm - Primary Text */
-  --color-nord-5: #e5e9f0; /* Snow Storm - Header Text */
-  --color-nord-6: #eceff4; /* Snow Storm - Lightest Text */
-  --color-nord-7: #8fbcbb; /* Frost - Cyan */
-  --color-nord-8: #88c0d0; /* Frost - Teal (Highlight) */
-  --color-nord-9: #81a1c1; /* Frost - Blue */
-  --color-nord-10: #5e81ac; /* Frost - Dark Blue */
-  --color-nord-11: #bf616a; /* Aurora - Red */
-  --color-nord-12: #d08770; /* Aurora - Orange */
-  --color-nord-13: #ebcb8b; /* Aurora - Yellow */
-  --color-nord-14: #a3be8c; /* Aurora - Green */
-  --color-nord-15: #b48ead; /* Aurora - Purple */
+@theme static {
+  --font-roboto-mono: "JetBrainsMono Nerd Font", "JetBrainsMono NFM", "JetBrainsMono IG", "SauceCodePro Nerd Font Mono", "SauceCodePro NFM", "Igloo NF", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: "JetBrainsMono Nerd Font", "JetBrainsMono NFM", "JetBrainsMono IG", "SauceCodePro Nerd Font Mono", "SauceCodePro NFM", "Igloo NF", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Semantic Aliases */
-  --color-bg-dark: var(--color-nord-0);
-  --color-bg-card: var(--color-nord-1);
-  --color-border-dim: var(--color-nord-2);
-  --color-border-bright: var(--color-nord-8);
-  --color-text-dim: var(--color-nord-4);
-  --color-text-header: var(--color-nord-5);
-  --color-text-highlight: var(--color-nord-8);
-  --color-accent: var(--color-nord-8);
-  --color-accent-hover: var(--color-nord-9);
+  /* Exact ~/.config/ghostty/themes/penguin palette */
+  --color-penguin-bg: #1a1b26;
+  --color-penguin-bg-dark: #16161e;
+  --color-penguin-black: #15161e;
+  --color-penguin-panel: #1f2335;
+  --color-penguin-border: #3b4261;
+  --color-penguin-fg: #e2e2e3;
+  --color-penguin-muted: #a9b1d6;
+  --color-penguin-dim: #565f89;
+  --color-penguin-dim-text: #8590b8;
+  --color-penguin-red: #f7768e;
+  --color-penguin-green: #9ece6a;
+  --color-penguin-yellow: #e0af68;
+  --color-penguin-blue: #7aa2f7;
+  --color-penguin-magenta: #9d7cd8;
+  --color-penguin-cyan: #73daca;
+  --color-penguin-orange: #ff9e64;
+  --color-penguin-br-magenta: #bb9af7;
+  --color-penguin-br-cyan: #89ddff;
+  --color-penguin-selection-bg: #41a6b5;
+  --color-penguin-selection-fg: #1a1b26;
+  --color-penguin-white: #ffffff;
+
+  /* Semantic Aliases (kept compatible with existing classes) */
+  --color-bg-dark: var(--color-penguin-bg);
+  --color-bg-card: color-mix(in srgb, var(--color-penguin-bg) 72%, transparent);
+  --color-border-dim: var(--color-penguin-border);
+  --color-border-bright: var(--color-penguin-cyan);
+  --color-text-dim: var(--color-penguin-muted);
+  --color-text-header: var(--color-penguin-fg);
+  --color-text-highlight: var(--color-penguin-cyan);
+  --color-accent: var(--color-penguin-blue);
+  --color-accent-hover: var(--color-penguin-br-cyan);
+
+  /* Legacy Nord aliases mapped cleanly into Penguin */
+  --color-nord-0: var(--color-penguin-bg);
+  --color-nord-1: var(--color-penguin-panel);
+  --color-nord-2: var(--color-penguin-border);
+  --color-nord-3: var(--color-penguin-dim);
+  --color-nord-4: var(--color-penguin-muted);
+  --color-nord-5: var(--color-penguin-fg);
+  --color-nord-6: #ffffff;
+  --color-nord-7: var(--color-penguin-cyan);
+  --color-nord-8: var(--color-penguin-br-cyan);
+  --color-nord-9: var(--color-penguin-blue);
+  --color-nord-10: var(--color-penguin-border);
+  --color-nord-11: var(--color-penguin-red);
+  --color-nord-12: var(--color-penguin-orange);
+  --color-nord-13: var(--color-penguin-yellow);
+  --color-nord-14: var(--color-penguin-green);
+  --color-nord-15: var(--color-penguin-br-magenta);
+}
+
+:root {
+  color-scheme: dark;
+  --surface-bg: color-mix(in srgb, var(--color-penguin-bg) 90%, transparent);
+  --surface-chrome: color-mix(in srgb, var(--color-penguin-bg-dark) 94%, transparent);
+  --surface-pane: color-mix(in srgb, var(--color-penguin-bg) 66%, transparent);
+  --surface-blur: blur(20px);
+}
+
+html[data-surface="solid"] {
+  --surface-bg: var(--color-penguin-bg);
+  --surface-chrome: var(--color-penguin-bg-dark);
+  --surface-pane: var(--color-penguin-bg);
+  --surface-blur: none;
+}
+
+html,
+body {
+  background-color: var(--color-penguin-bg);
+  color: var(--color-penguin-fg);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--color-penguin-selection-bg);
+  color: var(--color-penguin-bg);
+}
+
+/* Full-viewport wallpaper + Ghostty-style 90% translucent blur layer */
+.tui-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url('/assets/backgrounds/nord_valley.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+html[data-surface="solid"] .tui-wallpaper {
+  opacity: 0;
+}
+
+.tui-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background-color: var(--surface-bg);
+  backdrop-filter: var(--surface-blur);
+  -webkit-backdrop-filter: var(--surface-blur);
+  pointer-events: none;
+  transition: background-color 180ms ease;
+}
+
+.tui-shell {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Bordered terminal pane with tmux-style active/title affordance */
+.tui-pane {
+  position: relative;
+  border: 1px solid var(--color-penguin-border);
+  background-color: var(--surface-pane);
+  border-radius: 2px;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.tui-pane:hover {
+  border-color: var(--color-penguin-dim);
+}
+
+.tui-pane.neofetch,
+.neofetch > .tui-pane-title,
+.tui-pane-active,
+.tui-pane[data-selected="true"] {
+  border-color: var(--color-penguin-cyan);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-penguin-cyan) 25%, transparent);
+}
+
+.tui-pane-title {
+  position: absolute;
+  top: -0.65rem;
+  left: 0.75rem;
+  padding: 0 0.45rem;
+  background-color: var(--color-penguin-bg);
+  color: var(--color-penguin-blue);
+  font-size: 0.7rem;
+  line-height: 1.2rem;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--color-penguin-border);
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.tui-pane[data-selected="true"] > .tui-pane-title,
+.tui-pane-active > .tui-pane-title {
+  border-color: var(--color-penguin-cyan);
+  color: var(--color-penguin-cyan);
+}
+
+.tui-chevron {
+  color: var(--color-penguin-orange);
+  font-weight: 700;
+}
+
+/* Search match highlight */
+.tui-search-dim {
+  opacity: 0.32;
+}
+
+.tui-search-match {
+  border-color: var(--color-penguin-orange) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-penguin-orange) 45%, transparent) !important;
+}
+
+/* Visual mode focus ring */
+html[data-mode="VISUAL"] .tui-pane[data-selected="true"] {
+  border-color: var(--color-penguin-br-magenta);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-penguin-br-magenta) 35%, transparent);
+}
+
+/* Blinking orange terminal block cursor */
+@keyframes penguin-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+.tui-cursor {
+  display: inline-block;
+  width: 0.56em;
+  height: 1.1em;
+  background-color: var(--color-penguin-orange);
+  vertical-align: -0.18em;
+  animation: penguin-blink 1.05s step-end infinite;
+}
+
+/* Custom thin scrollbars */
+.tui-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.tui-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.tui-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-penguin-border);
+}
+.tui-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-penguin-blue);
+}
+
+/* MapLibre overrides for Penguin palette */
+.maplibregl-canvas {
+  outline: none;
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 1px solid var(--color-penguin-orange);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .tui-cursor {
+    animation: none;
+    opacity: 1;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Mobile scroll cue for overflowing top bar */
+.header-scroll-fade {
+  background: linear-gradient(to right, transparent, var(--surface-chrome));
+}
+
+/* Clean printing for /resume */
+@media print {
+  .tui-wallpaper,
+  .tui-backdrop,
+  #tui-header,
+  #tui-bottom-dock,
+  #tui-help-modal,
+  #tui-boot-overlay,
+  #project-overlay {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  main,
+  main * {
+    color: #111827 !important;
+    background: transparent !important;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+  }
+  main a {
+    color: #1d4ed8 !important;
+    text-decoration: underline !important;
+  }
+  .tui-pane,
+  .tui-pane-title {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border-color: #d1d5db !important;
+  }
+  .tui-chevron {
+    color: #374151 !important;
+  }
 }

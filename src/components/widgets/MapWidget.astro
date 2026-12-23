@@ -1,34 +1,70 @@
 ---
 ---
 
-<div class="bg-[#3B4252] border border-[#434C5E] rounded-lg p-6 hover:border-[#88C0D0] transition-colors duration-200 overflow-hidden">
-  <div class="flex items-center justify-between mb-4">
-    <h3 class="text-base font-semibold text-[#E5E9F0]">Currently Based In</h3>
-    <span class="text-base">&#xf041;</span>
+<div class="tui-pane p-4 min-w-0 flex flex-col">
+  <span class="tui-pane-title">loc :: map</span>
+  <div class="flex items-center justify-between mb-3 mt-1 text-xs">
+    <span class="text-penguin-muted">Toronto, ON</span>
+    <span class="text-penguin-cyan" id="currentTime">--:--:--</span>
   </div>
 
   <!-- Interactive Map (MapLibre + OpenFreeMap, keyless) -->
-  <div id="mapContainer" class="mb-4 rounded-lg relative overflow-hidden border border-[#434C5E] h-48 bg-[#2E3440]"><div id="mapLoadingPlaceholder" class="absolute inset-0 flex items-center justify-center"><span class="text-[#88C0D0] text-xs">Loading map...</span></div></div>
-
-  <div class="flex items-baseline gap-2 mb-2">
-    <p class="text-[#D8DEE9] font-medium">Toronto, ON</p>
-    <p class="text-[#88C0D0] text-lg font-bold" id="currentTime">--:--:-- AM</p>
+  <div id="mapContainer" class="border border-penguin-border relative overflow-hidden h-48 bg-penguin-bg-dark grow">
+    <div id="mapLoadingPlaceholder" class="absolute inset-0 flex items-center justify-center px-3 text-center">
+      <span id="mapLoadingText" class="text-penguin-dim-text text-xs">loading tiles...</span>
+    </div>
   </div>
 </div>
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css" crossorigin="anonymous" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" />
+<script
+  src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js" crossorigin="anonymous" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF"
+  onerror="window.__iglooMapScriptFailed = true; window.showMapFallback?.('map library unavailable');"
+></script>
 
 <script is:inline>
-  window.initMap = function initMap() {
+  window.showMapFallback = function showMapFallback(message) {
+    const placeholder = document.getElementById('mapLoadingPlaceholder');
+    const text = document.getElementById('mapLoadingText');
+    if (placeholder && text) {
+      text.textContent = message || 'map tiles unavailable';
+      text.classList.remove('text-[#8590b8]');
+      text.classList.add('text-[#a9b1d6]');
+      placeholder.classList.remove('hidden');
+    }
+  };
+
+  window.destroyMap = function destroyMap() {
+    if (window.__iglooMapRetryTimer) {
+      clearTimeout(window.__iglooMapRetryTimer);
+      window.__iglooMapRetryTimer = undefined;
+    }
+    if (window.__iglooMapInstance) {
+      try {
+        window.__iglooMapInstance.remove();
+      } catch {}
+      window.__iglooMapInstance = null;
+    }
+  };
+
+  window.initMap = function initMap(attempt = 0) {
     const mapContainer = document.getElementById('mapContainer');
-    if (!mapContainer || !window.maplibregl) {
-      setTimeout(initMap, 100);
+    if (!mapContainer || mapContainer.dataset.mapReady === 'true') return;
+    if (window.__iglooMapScriptFailed) {
+      window.showMapFallback('map library unavailable');
       return;
     }
+    if (!window.maplibregl) {
+      if (attempt >= 50) {
+        window.showMapFallback('map tiles timed out');
+        return;
+      }
+      window.__iglooMapRetryTimer = setTimeout(() => window.initMap?.(attempt + 1), 120);
+      return;
+    }
+    mapContainer.dataset.mapReady = 'true';
+    window.destroyMap();
 
-    // Dark vector style modelled on CARTO's "dark_all" basemap.
-    // Vector tiles: OpenFreeMap (free, no API key) — OpenMapTiles schema.
     const darkStyle = {
       version: 8,
       glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
@@ -36,51 +72,51 @@
         openmaptiles: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       },
       layers: [
-        { id: 'land', type: 'background', paint: { 'background-color': '#262631' } },
+        { id: 'land', type: 'background', paint: { 'background-color': '#1a1b26' } },
         {
           id: 'water', type: 'fill', 'source': 'openmaptiles', 'source-layer': 'water',
-          paint: { 'fill-color': '#191a22', 'fill-antialias': true },
+          paint: { 'fill-color': '#15161e', 'fill-antialias': true },
         },
         {
           id: 'buildings', type: 'fill', 'source': 'openmaptiles', 'source-layer': 'building',
           minzoom: 12,
-          paint: { 'fill-color': '#2b2c38' },
+          paint: { 'fill-color': '#222436' },
         },
         {
           id: 'road-rail', type: 'line', 'source': 'openmaptiles', 'source-layer': 'transportation',
           filter: ['==', ['get', 'class'], 'rail'],
           minzoom: 9,
-          paint: { 'line-color': '#34384c', 'line-width': 0.6, 'line-opacity': 0.8 },
+          paint: { 'line-color': '#3b4261', 'line-width': 0.6, 'line-opacity': 0.8 },
         },
         {
           id: 'road-minor', type: 'line', 'source': 'openmaptiles', 'source-layer': 'transportation',
           filter: ['match', ['get', 'class'], ['minor', 'service', 'path'], true, false],
           minzoom: 12,
-          paint: { 'line-color': '#353950', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.5, 16, 1.2] },
+          paint: { 'line-color': '#2f354f', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.5, 16, 1.2] },
         },
         {
           id: 'road-tertiary', type: 'line', 'source': 'openmaptiles', 'source-layer': 'transportation',
           filter: ['match', ['get', 'class'], ['tertiary'], true, false],
           minzoom: 11,
-          paint: { 'line-color': '#3a3f58', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 16, 1.6] },
+          paint: { 'line-color': '#3b4261', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 16, 1.6] },
         },
         {
           id: 'road-secondary', type: 'line', 'source': 'openmaptiles', 'source-layer': 'transportation',
           filter: ['==', ['get', 'class'], 'secondary'],
           minzoom: 10,
-          paint: { 'line-color': '#3e4462', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 16, 2.2] },
+          paint: { 'line-color': '#444b6a', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 16, 2.2] },
         },
         {
           id: 'road-primary', type: 'line', 'source': 'openmaptiles', 'source-layer': 'transportation',
           filter: ['match', ['get', 'class'], ['primary', 'trunk'], true, false],
           minzoom: 8,
-          paint: { 'line-color': '#454a66', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 16, 2.8] },
+          paint: { 'line-color': '#565f89', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 16, 2.8] },
         },
         {
           id: 'road-motorway', type: 'line', 'source': 'openmaptiles', 'source-layer': 'transportation',
           filter: ['==', ['get', 'class'], 'motorway'],
           minzoom: 5,
-          paint: { 'line-color': '#4c5273', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.6, 16, 3.4] },
+          paint: { 'line-color': '#7aa2f7', 'line-opacity': 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.6, 16, 3.0] },
         },
         {
           id: 'city-labels', type: 'symbol', 'source': 'openmaptiles', 'source-layer': 'place',
@@ -94,9 +130,9 @@
             'text-max-width': 8,
           },
           paint: {
-            'text-color': '#8b93a7',
+            'text-color': '#a9b1d6',
             'text-opacity': 0.9,
-            'text-halo-color': '#1b1c25',
+            'text-halo-color': '#15161e',
             'text-halo-width': 1,
           },
         },
@@ -111,38 +147,48 @@
       attributionControl: false,
       interactive: true,
     });
+    window.__iglooMapInstance = map;
 
-    // Hide the "Loading map..." placeholder once the first frame renders.
-    // (Remove only the placeholder node — the map's canvas lives in the same container.)
     map.on('load', () => {
       document.getElementById('mapLoadingPlaceholder')?.remove();
     });
 
     map.on('error', (e) => {
       if (e && e.error) console.error('Map error:', e.error.message || e.error);
+      if (document.getElementById('mapLoadingPlaceholder')) {
+        window.showMapFallback('map tiles unavailable');
+      }
     });
   };
 
   window.updateTime = function updateTime() {
     const currentTimeEl = document.getElementById('currentTime');
-    const now = new Date();
-    const timeString = now.toLocaleTimeString('en-US', {
+    if (!currentTimeEl) return;
+    currentTimeEl.textContent = new Date().toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
     });
-    if (currentTimeEl) currentTimeEl.textContent = timeString;
   };
 
+  if (!window.__iglooMapBound) {
+    window.__iglooMapBound = true;
+    document.addEventListener('astro:before-swap', () => {
+      window.destroyMap?.();
+    });
+    document.addEventListener('astro:page-load', () => {
+      window.initMap?.(0);
+      window.updateTime?.();
+    });
+    setInterval(() => window.updateTime?.(), 1000);
+  }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
-      window.initMap();
+      window.initMap(0);
       window.updateTime();
-      setInterval(window.updateTime, 1000);
     });
   } else {
-    window.initMap();
+    window.initMap(0);
     window.updateTime();
-    setInterval(window.updateTime, 1000);
   }
 </script>

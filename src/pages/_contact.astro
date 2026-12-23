@@ -1,0 +1,140 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { Icon } from 'astro-icon/components';
+---
+
+<Layout title="Contact" description="Get in touch with me">
+  <div class="mb-5">
+    <h1 class="text-xl sm:text-2xl font-bold text-[#e2e2e3] flex items-center gap-2">
+      <span class="tui-chevron">&gt;</span>
+      <span>contact</span>
+    </h1>
+    <p class="text-xs sm:text-sm text-[#a9b1d6] mt-1">
+      Have a question or proposal? I'd love to hear from you.
+    </p>
+  </div>
+
+  <!-- Contact Methods -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <div class="tui-pane p-5">
+      <span class="tui-pane-title">mail :: email</span>
+      <p class="text-xs text-[#8590b8] mt-1 mb-2">Direct address</p>
+      <a
+        href="mailto:hello@example.com"
+        class="text-sm text-[#73daca] hover:text-[#89ddff] transition-colors break-all font-semibold"
+      >
+        hello@example.com
+      </a>
+    </div>
+
+    <div class="tui-pane p-5">
+      <span class="tui-pane-title">net :: connect</span>
+      <p class="text-xs text-[#8590b8] mt-1 mb-2">Profiles</p>
+      <div class="flex flex-wrap gap-4 text-sm">
+        <a
+          href="https://github.com/penqguin"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-[#e2e2e3] hover:text-[#73daca] transition-colors"
+          aria-label="GitHub"
+        >
+          <Icon name="mdi:github" class="w-4 h-4" />
+          GitHub
+        </a>
+        <a
+          href="https://linkedin.com/in/michaelpanmaddison"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-[#e2e2e3] hover:text-[#73daca] transition-colors"
+          aria-label="LinkedIn"
+        >
+          <Icon name="mdi:linkedin" class="w-4 h-4" />
+          LinkedIn
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Form Section -->
+  <div class="tui-pane tui-pane-active p-5 sm:p-6">
+    <span class="tui-pane-title">msg :: send a message</span>
+    <form id="contact-form" class="space-y-4 mt-2 text-xs sm:text-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="name" class="block text-[#73daca] font-semibold mb-1.5">Your Name</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            required
+            class="w-full px-3 py-2 bg-[#16161e] border border-[#3b4261] text-[#e2e2e3] placeholder-[#8590b8] focus:border-[#73daca] focus:outline-none transition-colors"
+            placeholder="John Doe"
+          />
+        </div>
+
+        <div>
+          <label for="email" class="block text-[#73daca] font-semibold mb-1.5">Your Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            class="w-full px-3 py-2 bg-[#16161e] border border-[#3b4261] text-[#e2e2e3] placeholder-[#8590b8] focus:border-[#73daca] focus:outline-none transition-colors"
+            placeholder="john@example.com"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="subject" class="block text-[#73daca] font-semibold mb-1.5">Subject</label>
+        <input
+          type="text"
+          id="subject"
+          name="subject"
+          required
+          class="w-full px-3 py-2 bg-[#16161e] border border-[#3b4261] text-[#e2e2e3] placeholder-[#8590b8] focus:border-[#73daca] focus:outline-none transition-colors"
+          placeholder="How can I help?"
+        />
+      </div>
+
+      <div>
+        <label for="message" class="block text-[#73daca] font-semibold mb-1.5">Message</label>
+        <textarea
+          id="message"
+          name="message"
+          rows="6"
+          required
+          class="w-full px-3 py-2 bg-[#16161e] border border-[#3b4261] text-[#e2e2e3] placeholder-[#8590b8] focus:border-[#73daca] focus:outline-none transition-colors resize-none"
+          placeholder="Your message here..."
+        ></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          class="px-5 py-2 bg-[#ff9e64] text-[#15161e] font-bold hover:bg-[#e0af68] transition-colors cursor-pointer"
+        >
+          Send Message
+        </button>
+        <p id="contact-status" class="hidden text-xs text-[#9ece6a]"></p>
+      </div>
+    </form>
+  </div>
+</Layout>
+
+<script>
+  function initContactForm() {
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    const status = document.getElementById('contact-status');
+    if (!form || !status || form.dataset.bound === 'true') return;
+    form.dataset.bound = 'true';
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      status.textContent = '[preview] Form submission endpoint not configured yet — please reach out via email or LinkedIn.';
+      status.classList.remove('hidden');
+    });
+  }
+  initContactForm();
+  document.addEventListener('astro:page-load', initContactForm);
+</script>

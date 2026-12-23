@@ -5,24 +5,29 @@
   "main": "index.js",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "generate:artwork": "node scripts/generate-assets.mjs",
+    "build": "node scripts/generate-assets.mjs && astro build",
+    "preview": "astro preview",
+    "deploy": "pnpm build && wrangler deploy"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.24.0",
   "dependencies": {
-    "@astrojs/cloudflare": "^12.6.13",
-    "@tailwindcss/typography": "^0.5.19",
-    "astro": "^5.16.4",
-    "astro-icon": "^1.1.5",
-    "marked": "^18.0.2",
-    "rehype-external-links": "^3.0.0"
+    "@astrojs/cloudflare": "^14.4.11",
+    "@tailwindcss/typography": "^0.5.20",
+    "astro": "^7.5.3",
+    "astro-icon": "^1.2.0",
+    "marked": "^18.4.4"
   },
   "devDependencies": {
     "@iconify-json/mdi": "^1.2.3",
-    "@tailwindcss/vite": "^4.1.17",
-    "tailwindcss": "^4.1.17"
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "wrangler": "^4.177.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
   }
 }

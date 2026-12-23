@@ -6,14 +6,18 @@ import TicTacToeWidget from './widgets/TicTacToeWidget.astro';
 const { commitsSeed = null } = Astro.props;
 ---
 
-<section class="bg-bg-dark py-16">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <h2 class="text-3xl font-bold text-text-header mb-12">Dashboard / Highlights</h2>
+<section class="mb-4">
+  <div class="flex items-center justify-between gap-2 mb-4 text-xs">
+    <h2 class="text-sm sm:text-base font-bold text-penguin-fg flex items-center gap-2">
+      <span class="tui-chevron">&gt;</span>
+      <span>dashboard</span>
+      <span class="text-penguin-dim-text font-normal hidden sm:inline">(live widgets)</span>
+    </h2>
+  </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <CommitsWidget seed={commitsSeed} />
-      <MapWidget />
-      <TicTacToeWidget />
-    </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <CommitsWidget seed={commitsSeed} />
+    <MapWidget />
+    <TicTacToeWidget />
   </div>
 </section>

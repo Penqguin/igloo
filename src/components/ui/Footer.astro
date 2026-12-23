@@ -1,58 +1,138 @@
 ---
 import { footerData } from '../../navigation';
-import "../../styles/global.css";
 import { Icon } from 'astro-icon/components';
 
 const { contentLinks } = footerData;
+const isDev = import.meta.env.DEV;
 ---
 
-<footer class="bg-bg-card border-t border-border-dim mt-12">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="flex flex-col md:flex-row justify-between items-center gap-6 text-sm">
-      <!-- Left side: Social & Copyright -->
-      <div class="flex items-center gap-6 text-text-dim">
-        <p class="opacity-75">&copy; 2026 Michael Maddison</p>
+<div
+  id="tui-bottom-dock"
+  class="fixed bottom-0 inset-x-0 z-50 text-xs"
+  transition:persist="bottom-dock"
+  data-is-dev={isDev ? 'true' : 'false'}
+>
+  <div class="max-w-7xl mx-auto px-0 sm:px-5 lg:px-6">
+    <!-- Command Output Drawer (shown above prompt when a command runs) -->
+    <div
+      id="tui-output"
+      class="hidden mb-1 mx-2 sm:mx-0 tui-pane tui-pane-active bg-penguin-bg-dark/95 backdrop-blur-md shadow-2xl max-h-64 overflow-y-auto tui-scroll"
+      role="region"
+      aria-label="Command output"
+    >
+      <div class="sticky top-0 flex items-center justify-between px-3 py-1 bg-penguin-bg-dark border-b border-penguin-border">
+        <span id="tui-output-cmd" class="text-penguin-cyan font-semibold">output</span>
+        <button
+          type="button"
+          id="tui-output-close"
+          class="text-penguin-muted hover:text-penguin-orange cursor-pointer px-1"
+          aria-label="Close command output"
+        >
+          [Esc]
+        </button>
+      </div>
+      <div id="tui-output-body" class="p-3 text-penguin-fg leading-relaxed whitespace-pre-wrap"></div>
+    </div>
+
+    <!-- Autocomplete suggestions bar -->
+    <div
+      id="tui-suggest"
+      class="hidden mx-2 sm:mx-0 mb-1 flex flex-wrap gap-1.5 px-2.5 py-1.5 bg-penguin-bg-dark/95 border border-penguin-border"
+      aria-label="Command suggestions"
+    ></div>
+
+    <!-- Translucent Neovim Lualine Status Row -->
+    <footer
+      id="tui-lualine"
+      class="flex items-center justify-between gap-2 px-2 sm:px-3 py-1 border-t border-penguin-border/80"
+      style="background-color: color-mix(in srgb, var(--color-penguin-bg-dark) 78%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <button
+          type="button"
+          id="tui-mode-badge"
+          class="px-2 py-0.5 font-bold tracking-wider bg-penguin-blue text-penguin-black shrink-0 cursor-pointer"
+          title="Current keyboard mode (Esc for NORMAL, : for INSERT, v for VISUAL)"
+        >
+          NORMAL
+        </button>
+        <span id="tui-path" class="text-penguin-fg truncate">~/home</span>
+        <span id="tui-filter-pill" class="hidden px-1.5 py-0.5 border border-penguin-orange text-penguin-orange truncate"></span>
       </div>
 
-      <!-- Right side: Status & Visitors & Attribution -->
-      <div class="flex flex-col md:flex-row items-center gap-6 text-text-dim">
-        
-        <span class="hidden md:inline text-border-dim">|</span>
-        
-        <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0 text-penguin-muted">
+        <div class="flex items-center gap-2">
           {contentLinks.map((link) => (
             <a
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              class="hover:text-text-highlight transition-colors duration-200"
+              class="text-penguin-muted hover:text-penguin-cyan transition-colors inline-flex items-center p-0.5"
               aria-label={link.text}
+              title={link.text}
             >
-              <Icon name={link.logo} class="w-5 h-5" />
+              <Icon name={link.logo} class="w-3.5 h-3.5" />
             </a>
           ))}
-          <span class="hidden md:inline text-border-dim">|</span>
-          <p class="opacity-75">Visitors: <span id="visitorCount" class="font-mono text-text-highlight">...</span></p>
         </div>
+        <span class="hidden md:inline text-penguin-dim-text">utf-8</span>
+        <span class="text-penguin-muted">
+          <span class="hidden sm:inline text-penguin-dim-text">visitors </span>
+          <span id="visitorCount" class="text-penguin-cyan">...</span>
+        </span>
+        <span id="tui-scroll-pct" class="text-penguin-orange font-semibold w-9 text-right">TOP</span>
+        <!-- Mobile prompt toggle -->
+        <button
+          type="button"
+          id="tui-prompt-toggle"
+          class="sm:hidden px-2 py-0.5 border border-penguin-border text-penguin-orange font-bold cursor-pointer"
+          aria-expanded="false"
+          aria-controls="tui-prompt-bar"
+          aria-label="Toggle command prompt"
+          title="Toggle command prompt"
+        >
+          :
+        </button>
       </div>
+    </footer>
+
+    <!-- Persistent Command Prompt Bar (collapsible on mobile) -->
+    <div
+      id="tui-prompt-bar"
+      class="hidden sm:flex items-center gap-2 px-2.5 sm:px-3 py-1.5 border-t border-penguin-border bg-penguin-bg-dark/95"
+    >
+      <span id="tui-prompt-sigil" class="text-penguin-orange font-bold shrink-0">:</span>
+      <div class="relative flex-1 flex items-center min-w-0">
+        <input
+          id="tui-prompt-input"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          placeholder="type help, ls, neofetch, projects, theme, /search..."
+          aria-label="Portfolio command prompt"
+          class="w-full bg-transparent text-penguin-fg placeholder-penguin-dim-text focus:outline-none caret-penguin-orange text-xs pr-2"
+        />
+        <span id="tui-prompt-cursor" class="tui-cursor pointer-events-none hidden sm:inline-block shrink-0" aria-hidden="true"></span>
+      </div>
+      <div class="hidden md:flex items-center gap-1 shrink-0 text-[10px]">
+        <button type="button" data-quick-cmd="help" class="px-1.5 py-0.5 border border-penguin-border text-penguin-muted hover:border-penguin-cyan hover:text-penguin-cyan cursor-pointer">help</button>
+        <button type="button" data-quick-cmd="ls" class="px-1.5 py-0.5 border border-penguin-border text-penguin-muted hover:border-penguin-cyan hover:text-penguin-cyan cursor-pointer">ls</button>
+        <button type="button" data-quick-cmd="neofetch" class="px-1.5 py-0.5 border border-penguin-border text-penguin-muted hover:border-penguin-cyan hover:text-penguin-cyan cursor-pointer">neofetch</button>
+        <button type="button" data-quick-cmd="theme" class="px-1.5 py-0.5 border border-penguin-border text-penguin-muted hover:border-penguin-cyan hover:text-penguin-cyan cursor-pointer">theme</button>
+      </div>
+      <button
+        type="button"
+        id="tui-prompt-run"
+        class="px-2 py-0.5 bg-penguin-orange text-penguin-black font-bold hover:bg-penguin-yellow cursor-pointer shrink-0"
+      >
+        run
+      </button>
     </div>
   </div>
-</footer>
+</div>
 
-<script is:inline define:vars={{ isDev: import.meta.env.DEV }}>
-  async function updateVisitorCount() {
-    try {
-      // Use /get in dev mode to avoid incrementing the counter
-      const endpoint = isDev ? 'get' : 'hit';
-      const res = await fetch(`https://abacus.jsn.cam/${endpoint}/igloo/site-visits`);
-      const data = await res.json();
-      const visitorCountEl = document.getElementById('visitorCount');
-      if (visitorCountEl) {
-        visitorCountEl.textContent = data.value.toLocaleString();
-      }
-    } catch (e) {
-      console.error('Failed to update visitor count', e);
-    }
-  }
-  updateVisitorCount();
+<script>
+  import '../../scripts/terminal';
 </script>

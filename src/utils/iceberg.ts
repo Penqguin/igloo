@@ -1,3 +1,5 @@
+import { env, waitUntil } from 'cloudflare:workers';
+
 // Shared iceberg plumbing for the two places that need the latest commits:
 //  - /api/commits.json (the proxy route the client widget revalidates through)
 //  - index.astro (server-side seed for instant first paint)
@@ -6,7 +8,7 @@
 // namespace under igloo:commits:snapshot. Pages render read it synchronously
 // (~1ms) and inline it into the HTML so first-time visitors — who have no
 // localStorage copy yet — still get commits on screen immediately. Staleness
-// is refreshed in the background via ctx.waitUntil, never blocking a render.
+// is refreshed in the background via waitUntil, never blocking a render.
 //
 // KV write budget: background revalidation only fires when the snapshot is
 // older than 15 minutes (~96 writes/day, under the 100/day target and the
@@ -41,21 +43,6 @@ interface Snapshot {
 	data: CommitData;
 }
 
-// Mirrors the locals cast in api/commits.json.ts — the adapter provides
-// locals.runtime on Cloudflare (and platformProxy fills it in `astro dev`).
-interface Runtime {
-	env?: Record<string, unknown>;
-	ctx?: { waitUntil?: (p: Promise<unknown>) => void };
-}
-
-function runtimeOf(locals: unknown): Runtime {
-	return (locals as { runtime?: Runtime } | undefined)?.runtime ?? {};
-}
-
-function kvNamespace(locals: unknown): unknown {
-	return runtimeOf(locals).env?.SESSION;
-}
-
 export function icebergApiUrl(params: {
 	username: string;
 	limit: string;
@@ -76,7 +63,6 @@ export function isValidCommitsData(value: unknown): value is CommitData {
 // --- Fetch core (cache → iceberg), shared by the route and the revalidator ---
 
 export async function fetchCommitsData(
-	locals: unknown,
 	params: { username: string; limit: string; historyLimit: string }
 ): Promise<CommitData> {
 	const apiUrl = icebergApiUrl(params);
@@ -104,13 +90,10 @@ export async function fetchCommitsData(
 
 	if (cache) {
 		// waitUntil keeps the cache write alive once the response is returned.
-		const waitUntil = runtimeOf(locals).ctx?.waitUntil;
 		const put = cache
 			.put(apiUrl, new Response(JSON.stringify(data), { headers: { ...COMMITS_HEADERS } }))
 			.catch((err: unknown) => console.error('Failed to cache commits:', err));
-		if (waitUntil) {
-			waitUntil(put);
-		}
+		waitUntil(put);
 	}
 
 	return data;
@@ -151,15 +134,15 @@ async function writeSnapshot(kv: unknown, data: CommitData): Promise<void> {
 // small burst of duplicate refreshes, still spaced ≥ 15 minutes apart.
 let lastRevalidateAttempt = 0;
 
-async function revalidate(locals: unknown, params: {
+async function revalidate(params: {
 	username: string;
 	limit: string;
 	historyLimit: string;
 }): Promise<void> {
 	lastRevalidateAttempt = Date.now();
 	try {
-		const data = await fetchCommitsData(locals, params);
-		const kv = kvNamespace(locals);
+		const data = await fetchCommitsData(params);
+		const kv = env.SESSION;
 		if (kv) await writeSnapshot(kv, data);
 	} catch (err) {
 		// A failed revalidation leaves the previous snapshot in place;
@@ -173,23 +156,16 @@ async function revalidate(locals: unknown, params: {
  * is missing or older than the revalidation interval. Never blocking.
  */
 export async function getCommitsSeed(
-	locals: unknown,
 	params: { username: string; limit: string; historyLimit: string } = ICEBERG_DEFAULTS
 ): Promise<CommitData | null> {
-	const kv = kvNamespace(locals);
+	const kv = env.SESSION;
 	if (!kv) return null;
 
 	const snapshot = await readSnapshot(kv);
 	const isStale = !snapshot || Date.now() - snapshot.ts > SNAPSHOT_REVALIDATE_INTERVAL_MS;
 
 	if (isStale && Date.now() - lastRevalidateAttempt > SNAPSHOT_REVALIDATE_INTERVAL_MS) {
-		const waitUntil = runtimeOf(locals).ctx?.waitUntil;
-		const refresh = revalidate(locals, params);
-		if (waitUntil) {
-			waitUntil(refresh);
-		} else {
-			await refresh;
-		}
+		waitUntil(revalidate(params));
 	}
 
 	return snapshot?.data ?? null;

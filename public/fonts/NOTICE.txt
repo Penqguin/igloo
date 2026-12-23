@@ -1,0 +1,16 @@
+Redistributed Web Font Licenses and Notices
+==========================================
+
+1. JetBrainsMonoNerdFontMono-Regular.woff2 / JetBrainsMonoNerdFontMono-Bold.woff2
+   - Subset from JetBrainsMono Nerd Font Mono (Nerd Fonts v3.5.1, JetBrains Mono v2.304).
+   - Included Unicode ranges: U+0020-00FF, U+2000-206F, U+2190-21FF, U+2200-22FF, U+2500-25FF
+     (Basic Latin, Latin-1 Supplement, General Punctuation, Arrows, Mathematical Operators,
+     Box Drawing, Block Elements, and Geometric Shapes; no Nerd Fonts PUA icon glyphs).
+   - Upstream: https://github.com/JetBrains/JetBrainsMono
+   - License: SIL Open Font License, Version 1.1 (see JetBrainsMono-OFL.txt in this directory).
+
+2. SymbolsNerdFont-igloo.woff2
+   - Subset of Nerd Fonts Symbols Mono containing legacy icon glyphs.
+   - Upstream: https://github.com/ryanoasis/nerd-fonts
+   - License: Individual icon set licenses (MIT / Apache 2.0 / CC BY 4.0 / OFL 1.1) as documented
+     by Nerd Fonts at https://github.com/ryanoasis/nerd-fonts#font-patcher and upstream README.

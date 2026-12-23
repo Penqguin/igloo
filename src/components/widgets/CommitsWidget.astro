@@ -2,43 +2,36 @@
 import { Icon } from 'astro-icon/components';
 
 const { seed = null } = Astro.props;
-// Inlined as JSON for the client script; escape "<" so a commit headline
-// containing it can't terminate the script element.
 const seedJson = JSON.stringify(seed).replace(/</g, '\\u003c');
 ---
 
-<div class="bg-bg-card border border-border-dim rounded-lg p-6 hover:border-accent transition-colors duration-200 md:col-span-2">
-  <div class="flex items-center justify-between mb-4">
-    <h3 class="text-base font-semibold text-text-header">Recent Commits</h3>
-    <a href="https://github.com/penqguin" target="_blank" rel="noopener noreferrer" class="text-text-highlight hover:text-accent-hover transition-colors">
+<div class="tui-pane p-4 md:col-span-2 flex flex-col">
+  <span class="tui-pane-title">git :: recent commits</span>
+  <div class="flex items-center justify-between mb-3 mt-1">
+    <span class="text-xs text-penguin-muted">penqguin / iceberg feed</span>
+    <a href="https://github.com/penqguin" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" class="text-penguin-cyan hover:text-penguin-br-cyan transition-colors">
       <Icon name="mdi:github" class="w-4 h-4" />
     </a>
   </div>
 
-  <div id="commitsList" class="space-y-3 text-xs max-h-48 overflow-y-auto"></div>
+  <div id="commitsList" class="space-y-2 text-xs max-h-48 overflow-y-auto tui-scroll grow"></div>
 
   <!-- Language Distribution Bar (client-rendered) -->
-  <div id="languageBarContainer" class="relative mt-4 pt-3 border-t border-border-dim hidden">
-    <div id="languageBar" class="flex gap-0.5 h-2 rounded overflow-hidden"></div>
-    <div id="languageTooltip" style="display:none;" class="absolute -top-7 left-0 text-xs px-2 py-1 rounded bg-bg-dark text-nord-6 shadow-sm pointer-events-none z-50"></div>
+  <div id="languageBarContainer" class="relative mt-4 pt-3 border-t border-penguin-border hidden">
+    <div id="languageBar" class="flex gap-0.5 h-2 overflow-hidden bg-penguin-bg-dark"></div>
+    <div id="languageTooltip" style="display:none;" class="absolute -top-7 left-0 text-[11px] px-2 py-0.5 border border-penguin-cyan bg-penguin-bg-dark text-penguin-fg pointer-events-none z-50 whitespace-nowrap"></div>
     <div id="languageLegend" class="hidden"></div>
   </div>
 
-  <a href="https://github.com/penqguin" target="_blank" rel="noopener noreferrer" class="text-text-highlight hover:text-accent-hover text-xs mt-3 inline-block">
-    View on GitHub →
+  <a href="https://github.com/penqguin" target="_blank" rel="noopener noreferrer" class="text-penguin-blue hover:text-penguin-br-cyan text-[11px] mt-3 inline-block">
+    view github →
   </a>
 </div>
 
 <script is:inline define:vars={{ seedJson }}>
-  // Stale-while-revalidate: paint instantly, then refresh in the background.
-  // Paint order: a cached copy in localStorage (repeat visits), else the
-  // server-rendered seed (first visits — no localStorage yet). A fresh render
-  // replaces the stale one once the network answers; a failed fetch leaves
-  // the painted copy on screen instead of showing an error.
   const COMMITS_CACHE_KEY = 'igloo:commits:limit5:history70';
-  const COMMITS_CACHE_MAX_AGE = 6 * 60 * 60 * 1000; // 6 hours
+  const COMMITS_CACHE_MAX_AGE = 6 * 60 * 60 * 1000;
 
-  // Server seed (JSON-injected by the page render; shape-checked to be safe)
   let seed = null;
   try {
     const parsed = JSON.parse(seedJson);
@@ -66,9 +59,7 @@ const seedJson = JSON.stringify(seed).replace(/</g, '\\u003c');
   function storeCommitsCache(data) {
     try {
       localStorage.setItem(COMMITS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
-    } catch {
-      // storage full/quota — stale-while-revalidate is an optimization, ignore
-    }
+    } catch {}
   }
 
   window.loadCommitsAndLanguages = async function loadCommitsAndLanguages() {
@@ -76,37 +67,44 @@ const seedJson = JSON.stringify(seed).replace(/</g, '\\u003c');
     const barContainer = document.getElementById('languageBarContainer');
     const barEl = document.getElementById('languageBar');
     const legendEl = document.getElementById('languageLegend');
+    if (!commitsList || !barContainer || !barEl || !legendEl) return;
+    if (window.__iglooCommitsInFlight) return;
+    window.__iglooCommitsInFlight = true;
 
     function render(data) {
       const commits = data.commits || [];
       const languages = data.languages || [];
 
       if (commits.length === 0) {
-        commitsList.innerHTML = '<p class="text-text-highlight">No recent commits found.</p>';
+        commitsList.innerHTML = '<p class="text-penguin-dim-text">No recent commits found.</p>';
         barContainer.classList.add('hidden');
         return;
       }
 
-      // Display top 3 commits
       commitsList.innerHTML = '';
-      const displayCommits = commits.slice(0, 3);
-
-      for (const commit of displayCommits) {
-        const msg = commit.messageHeadline;
-        const sha = commit.oid.substring(0, 7);
+      for (const commit of commits.slice(0, 3)) {
+        const msg = commit.messageHeadline || '';
+        const sha = (commit.oid || '').substring(0, 7);
 
         const a = document.createElement('a');
-        a.href = commit.commitUrl;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.className = 'block hover:text-text-highlight transition-colors border-l-2 border-accent pl-3 py-1';
+        // Untrusted feed entries remain readable even without a valid commit link.
+        try {
+          const url = new URL(commit.commitUrl);
+          if (url.origin === 'https://github.com' && !url.username && !url.password &&
+              /^\/[\w.-]+\/[\w.-]+\/commit\/[a-f0-9]{7,64}\/?$/i.test(url.pathname)) {
+            a.href = url.origin + url.pathname;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+        } catch { /* Leave the anchor without an href. */ }
+        a.className = 'block border-l-2 border-penguin-blue hover:border-penguin-orange pl-3 py-1 transition-colors';
 
         const p1 = document.createElement('p');
-        p1.className = 'text-text-dim hover:underline font-medium';
-        p1.textContent = `${commit.repo}: ${msg.substring(0, 40)}`;
+        p1.className = 'text-penguin-fg hover:text-penguin-cyan truncate';
+        p1.textContent = `${commit.repo}: ${msg.substring(0, 48)}`;
 
         const p2 = document.createElement('p');
-        p2.className = 'text-text-highlight text-xs';
+        p2.className = 'text-penguin-orange text-[11px]';
         p2.textContent = sha;
 
         a.appendChild(p1);
@@ -114,19 +112,14 @@ const seedJson = JSON.stringify(seed).replace(/</g, '\\u003c');
         commitsList.appendChild(a);
       }
 
-      // Language Distribution Bar
-      // Assuming languages provided by API are already filtered by the limit
       if (languages.length > 0) {
         barEl.innerHTML = '';
         legendEl.innerHTML = '';
-
-        const totalSize = languages.reduce((acc, lang) => acc + lang.size, 0);
-
-        // tooltip element (for styled hover info)
+        const totalSize = languages.reduce((acc, lang) => acc + lang.size, 0) || 1;
         const tooltip = document.getElementById('languageTooltip');
 
         for (const lang of languages) {
-          const color = lang.color || 'var(--color-accent)';
+          const color = lang.color || 'var(--color-penguin-blue)';
           const pct = (lang.size / totalSize) * 100;
 
           const seg = document.createElement('div');
@@ -137,13 +130,11 @@ const seedJson = JSON.stringify(seed).replace(/</g, '\\u003c');
           seg.dataset.pct = `${Math.round(pct)}`;
           barEl.appendChild(seg);
 
-          // show styled tooltip on hover
-          seg.addEventListener('mouseenter', (ev) => {
+          seg.addEventListener('mouseenter', () => {
             if (!tooltip) return;
             tooltip.textContent = `${seg.dataset.name}: ${seg.dataset.pct}%`;
             tooltip.style.display = 'block';
           });
-
           seg.addEventListener('mousemove', (ev) => {
             if (!tooltip) return;
             const barRect = barEl.getBoundingClientRect();
@@ -151,7 +142,6 @@ const seedJson = JSON.stringify(seed).replace(/</g, '\\u003c');
             tooltip.style.left = `${x}px`;
             tooltip.style.transform = 'translateX(-50%)';
           });
-
           seg.addEventListener('mouseleave', () => {
             if (!tooltip) return;
             tooltip.style.display = 'none';
@@ -164,39 +154,35 @@ const seedJson = JSON.stringify(seed).replace(/</g, '\\u003c');
       }
     }
 
-    // 1. Instant paint: localStorage copy, else the server seed (first visits)
     const cached = readCommitsCache();
     let painted = cached ?? seed;
     if (painted) render(painted);
 
-    // 2. Background revalidate
     try {
-      const limit = 5;
-      const history_limit = 70;
-      // Use local API route instead of direct Iceberg API
-      const apiUrl = `/api/commits.json?username=penqguin&limit=${limit}&history_limit=${history_limit}`;
+      const apiUrl = `/api/commits.json?username=penqguin&limit=5&history_limit=70`;
       const response = await fetch(apiUrl);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
       const data = await response.json();
       if (data.error) throw new Error('Upstream error');
       storeCommitsCache(data);
-      // Skip the re-render when it matches what's already on screen — avoids
-      // a visible flicker while the widget swaps in the fresh copy.
       if (JSON.stringify(data) !== JSON.stringify(painted)) {
         painted = data;
         render(data);
       }
     } catch (err) {
-      // The network is only the source of truth when there's nothing
-      // painted to show — otherwise keep the already-painted copy.
       if (!painted && !commitsList.firstChild) {
         console.error('Failed to load commits:', err);
-        commitsList.innerHTML = '<p class="text-text-highlight">Unable to load recent commits.</p>';
+        commitsList.innerHTML = '<p class="text-penguin-red">Unable to load recent commits.</p>';
       }
+    } finally {
+      window.__iglooCommitsInFlight = false;
     }
   };
 
+  if (!window.__iglooCommitsBound) {
+    window.__iglooCommitsBound = true;
+    document.addEventListener('astro:page-load', () => window.loadCommitsAndLanguages?.());
+  }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', window.loadCommitsAndLanguages);
   } else {

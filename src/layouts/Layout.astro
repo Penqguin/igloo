@@ -1,35 +1,129 @@
 ---
+import { themeCss } from '../themes';
+import { ClientRouter } from 'astro:transitions';
 import Header from '../components/ui/Header.astro';
 import Footer from '../components/ui/Footer.astro';
 import ProjectOverlay from '../components/projects/ProjectOverlay.astro';
+import '../styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
 }
 
-const title = 'Michael Maddison';
-const description = 'Penqguin\'s Portfolio Website';
+const { title = 'Michael Maddison', description = "Penqguin's Portfolio Terminal" } = Astro.props;
+const fullTitle = title === 'Home' ? 'Michael Maddison — igloo' : `${title} — igloo`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-surface="glass" data-mode="NORMAL">
   <head>
     <link rel="icon" href="/assets/favicons/igloo-logo.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+    <link rel="preload" href="/assets/backgrounds/nord_valley.webp" as="image" type="image/webp" />
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>{title}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <ClientRouter />
+    <style is:inline set:html={themeCss} />
+    <script is:inline>
+      // Apply persisted glass/solid surface before paint to prevent flicker
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('igloo:theme') || 'penguin';
+        const s = localStorage.getItem('igloo:surface');
+        if (s === 'solid' || s === 'glass') {
+          document.documentElement.setAttribute('data-surface', s);
+        }
+      } catch {}
+    </script>
   </head>
-  <body class="bg-[#2E3440] text-[#D8DEE9] font-roboto-mono antialiased">
-    <Header />
-    <main class="min-h-screen">
-      <slot />
-    </main>
-    <Footer />
+  <body class="bg-penguin-bg text-penguin-fg font-mono antialiased overflow-x-hidden">
+    <!-- Persistent full-viewport wallpaper & translucent Ghostty layer -->
+    <div class="tui-wallpaper" aria-hidden="true" transition:persist="wallpaper"></div>
+    <div class="tui-backdrop" aria-hidden="true" transition:persist="backdrop"></div>
+
+    <div class="tui-shell">
+      <a
+        href="#tui-main"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[1300] focus:px-3 focus:py-1.5 focus:bg-penguin-blue focus:text-penguin-black focus:font-bold focus:text-xs focus:outline focus:outline-penguin-orange"
+      >
+        Skip to content
+      </a>
+      <Header />
+      <main id="tui-main" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 pt-5 pb-28 sm:pb-24">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+
     <ProjectOverlay />
+
+    <!-- Keyboard Shortcuts Help Modal (`?`) -->
+    <div
+      id="tui-help-modal"
+      class="fixed inset-0 z-1100 hidden items-center justify-center p-4 bg-penguin-black/80 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tui-help-title"
+      transition:persist="help-modal"
+    >
+      <div class="tui-pane tui-pane-active bg-penguin-bg/95 w-full max-w-2xl p-5 sm:p-6 shadow-2xl">
+        <span class="tui-pane-title" id="tui-help-title">keybindings :: help</span>
+        <div class="flex items-center justify-between mb-4 mt-1">
+          <p class="text-xs text-penguin-muted">Navigate by keyboard, mouse, or touch. Press <kbd class="px-1.5 py-0.5 border border-penguin-border text-penguin-orange">Esc</kbd> to close.</p>
+          <button
+            type="button"
+            id="tui-help-close"
+            class="text-xs px-2 py-0.5 border border-penguin-border text-penguin-muted hover:border-penguin-cyan hover:text-penguin-cyan cursor-pointer"
+          >
+            [x]
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div class="space-y-2">
+            <p class="text-penguin-blue font-semibold uppercase tracking-wider">Navigation (NORMAL)</p>
+            <div class="flex justify-between gap-3"><span class="text-penguin-orange">1 – 4</span><span class="text-penguin-muted">Switch window</span></div>
+            <div class="flex justify-between gap-3"><span class="text-penguin-orange">h j k l / arrows</span><span class="text-penguin-muted">Select / scroll</span></div>
+            <div class="flex justify-between gap-3"><span class="text-penguin-orange">g g / G</span><span class="text-penguin-muted">Top / bottom</span></div>
+            <div class="flex justify-between gap-3"><span class="text-penguin-orange">Enter</span><span class="text-penguin-muted">Open README / ASCII</span></div>
+            <div class="flex justify-between gap-3"><span class="text-penguin-orange">v</span><span class="text-penguin-muted">Toggle VISUAL mode</span></div>
+          </div>
+          <div class="space-y-2">
+            <p class="text-penguin-blue font-semibold uppercase tracking-wider">Prompt &amp; Modes</p>
+            <div class="flex justify-between gap-3"><span class="text-penguin-orange">:</span><span class="text-penguin-muted">Command prompt (INSERT)</span></div>
+            <div class="flex justify-between gap-3"><span class="text-penguin-orange">/</span><span class="text-penguin-muted">Filter / search</span></div>
+            <div class="flex justify-between gap-3"><span class="text-penguin-orange">Tab</span><span class="text-penguin-muted">Autocomplete command</span></div>
+            <div class="flex justify-between gap-3"><span class="text-penguin-orange">↑ / ↓</span><span class="text-penguin-muted">Prompt history</span></div>
+            <div class="flex justify-between gap-3"><span class="text-penguin-orange">Esc</span><span class="text-penguin-muted">Return to NORMAL</span></div>
+          </div>
+        </div>
+        <div class="mt-5 pt-3 border-t border-penguin-border text-xs text-penguin-dim-text">
+          <span class="text-penguin-cyan">Commands:</span> help, ls, home, projects, about, photos, notes, neofetch, penguin, theme [name|solid|glass], github, whoami, sudo, boot, clear
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional skippable boot sequence overlay (`:boot`) -->
+    <div
+      id="tui-boot-overlay"
+      class="fixed inset-0 z-1200 hidden items-center justify-center p-4 bg-penguin-black/95"
+      role="status"
+      aria-live="polite"
+      transition:persist="boot-overlay"
+    >
+      <div class="tui-pane tui-pane-active bg-penguin-bg w-full max-w-xl p-5 text-xs">
+        <span class="tui-pane-title">tmux :: attach-session -t igloo</span>
+        <div id="tui-boot-log" class="space-y-1.5 mt-2 min-h-[10rem] text-penguin-muted"></div>
+        <div class="mt-4 flex justify-end">
+          <button
+            type="button"
+            id="tui-boot-skip"
+            class="px-3 py-1 border border-penguin-border text-penguin-orange hover:border-penguin-orange cursor-pointer"
+          >
+            [Esc / Skip]
+          </button>
+        </div>
+      </div>
+    </div>
   </body>
 </html>

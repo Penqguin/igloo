@@ -2,80 +2,354 @@
 import Layout from '../layouts/Layout.astro';
 import { Icon } from 'astro-icon/components';
 import { projects } from '../navigation';
+
+const initialProject = projects[0];
+const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
 ---
+
 <Layout title="Projects" description="View my portfolio projects">
-	<main class="bg-bg-dark min-h-screen py-16">
-		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-			{/* Header */}
-			<div class="mb-12">
-				<div class="flex items-center gap-3 mb-4">
-					<Icon name="mdi:folder" class="text-4xl md:text-5xl text-text-highlight"></Icon>
-					<h1 class="text-4xl md:text-5xl font-bold text-text-header">Projects</h1>
-				</div>
-				<p class="text-lg text-text-dim max-w-2xl">
-					A collection of projects I've worked on. 
-				</p>
-			</div>
+  <div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-penguin-fg flex items-center gap-2">
+        <span class="tui-chevron">&gt;</span>
+        <span>projects</span>
+        <span class="text-xs font-normal text-penguin-dim-text">({projects.length} items)</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-penguin-muted mt-1">
+        Select a project tile to inspect details. Use <span class="text-penguin-orange">hjkl</span> / arrows, <span class="text-penguin-orange">Enter</span> for README.
+      </p>
+    </div>
+    <span class="text-[11px] text-penguin-dim-text hidden sm:inline">
+      <span class="text-penguin-cyan">■</span> selected &nbsp; <span class="text-penguin-orange">&gt;</span> active
+    </span>
+  </div>
 
-			{/* Projects Grid */}
-			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-				{projects.map((project) => (
-					<div 
-						data-project-name={project.name}
-						class="group bg-bg-card border border-border-dim rounded-xl hover:border-border-bright transition-all duration-300 flex flex-col h-full cursor-pointer"
-					>
-						{/* Thumbnail with padding */}
-						<div class="p-4">
-							<div class="overflow-hidden">
-								<img 
-									src={project.image} 
-									alt={project.title}
-									class="w-full rounded-lg"
-								/>
-							</div>
-						</div>
+  <!-- Split View: 2-column selectable WebP grid + Details pane -->
+  <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-5 items-start" id="projects-workspace">
+    <!-- Left: 2-column selectable Project tiles -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="projects-grid" role="listbox" aria-label="Project tiles">
+      {projects.map((project, idx) => (
+        <button
+          type="button"
+          data-project-name={project.name}
+          data-project-index={idx}
+          data-select-only="true"
+          data-artwork={project.artwork}
+          data-artwork-anim={project.artworkAnim}
+          data-image={project.image}
+          data-selected={idx === 0 ? 'true' : 'false'}
+          data-searchable={`${project.title} ${project.description} ${project.tags.join(' ')}`}
+          role="option"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          class="project-tile tui-pane p-3 text-left flex flex-col gap-2.5 cursor-pointer w-full"
+        >
+          <span class="tui-pane-title flex items-center gap-1">
+            <span class={`tile-chevron tui-chevron ${idx === 0 ? 'inline' : 'hidden'}`}>&gt;</span>
+            <span>{idx + 1}:{project.name}</span>
+          </span>
 
-						{/* Content */}
-						<div class="px-6 pb-6 flex flex-col grow">
-							{/* Title and Date */}
-							<div class="flex items-center justify-between mb-3">
-								<h3 class="text-xl font-bold text-text-header group-hover:text-text-highlight transition-colors">
-									{project.title}
-								</h3>
-								<span class="text-sm text-text-dim opacity-60 italic">{project.date}</span>
-							</div>
+          <div class="overflow-hidden border border-penguin-border bg-penguin-bg-dark mt-1 w-full">
+            <img
+              src={project.artwork}
+              alt={`${project.title} miniature terminal artwork`}
+              class="tile-img w-full aspect-[16/9] object-cover block"
+              loading={idx < 2 ? 'eager' : 'lazy'}
+            />
+          </div>
 
-							{/* Description */}
-							<p class="text-text-dim text-sm leading-relaxed mb-4 grow">
-								{project.description}
-							</p>
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-sm font-bold text-penguin-fg flex items-center gap-1.5 min-w-0">
+              <span class={`tile-title-chevron tui-chevron ${idx === 0 ? 'inline' : 'hidden'}`}>›</span>
+              <span class="truncate">{project.title}</span>
+            </span>
+            <span class="text-[11px] text-penguin-dim-text shrink-0">{project.date}</span>
+          </div>
 
-							{/* Tags with Icon */}
-							<div class="flex items-center gap-2 mt-auto">
-								<Icon name="mdi:tag" class="w-4 h-4 text-text-highlight shrink-0" />
-								<div class="flex flex-wrap gap-x-3 gap-y-1">
-									{project.tags.map((tag) => (
-										<span class="text-[11px] text-text-highlight font-medium tracking-wide uppercase">
-											{tag}
-										</span>
-									))}
-								</div>
-							</div>
+          <p class="text-xs text-penguin-muted line-clamp-2 leading-relaxed">
+            {project.description}
+          </p>
 
-							{/* GitHub Link overlay or button could be added here, but keeping it clean for now */}
-							<a
-								href={project.github}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="mt-4 inline-flex items-center gap-2 text-xs text-text-highlight hover:text-accent-hover transition-colors font-semibold"
-							>
-								<Icon name="mdi:github" class="w-4 h-4" />
-								View Source Code
-							</a>
-						</div>
-					</div>
-				))}
-			</div>
-		</div>
-	</main>
+          <div class="flex flex-wrap gap-1 mt-auto pt-1">
+            {project.tags.slice(0, 3).map((tag) => (
+              <span class="text-[10px] px-1.5 py-0.5 border border-penguin-border text-penguin-cyan uppercase tracking-wide">
+                {tag}
+              </span>
+            ))}
+          </div>
+        </button>
+      ))}
+    </div>
+
+    <!-- Right: Live Details Pane -->
+    <aside class="tui-pane tui-pane-active p-4 sm:p-5 lg:sticky lg:top-12" id="project-details-pane" aria-live="polite">
+      <span class="tui-pane-title" id="details-pane-title">details :: {initialProject.name}</span>
+
+      <div class="flex items-center justify-between gap-2 mt-1 mb-3 text-xs">
+        <span class="flex items-center gap-1.5 font-bold text-penguin-fg text-base sm:text-lg min-w-0">
+          <span class="tui-chevron">&gt;</span>
+          <span id="details-title" class="truncate">{initialProject.title}</span>
+        </span>
+        <span id="details-date" class="text-penguin-dim-text shrink-0">{initialProject.date}</span>
+      </div>
+
+      <div class="overflow-hidden border border-penguin-cyan/60 bg-penguin-bg-dark mb-3 relative">
+        <img
+          id="details-img"
+          src={initialProject.artwork}
+          alt={`${initialProject.title} preview`}
+          class="w-full aspect-[16/9] object-cover block"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-[11px]">
+        <button
+          type="button"
+          id="details-view-toggle"
+          class="px-2 py-0.5 border border-penguin-border text-penguin-muted hover:border-penguin-cyan hover:text-penguin-cyan cursor-pointer"
+        >
+          [show original]
+        </button>
+        <span id="details-mode-hint" class="text-penguin-dim-text">artwork: animated on select</span>
+      </div>
+
+      <p id="details-description" class="text-xs sm:text-sm text-penguin-muted leading-relaxed mb-4">
+        {initialProject.description}
+      </p>
+
+      <div id="details-tags" class="flex flex-wrap gap-1.5 mb-5">
+        {initialProject.tags.map((tag) => (
+          <span class="text-[10px] px-2 py-0.5 border border-penguin-border text-penguin-cyan uppercase tracking-wide">
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-3 border-t border-penguin-border text-xs">
+        <button
+          type="button"
+          id="details-open-readme"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-penguin-orange text-penguin-black font-bold hover:bg-penguin-yellow transition-colors cursor-pointer"
+        >
+          <span>read README</span>
+          <span class="text-[10px] opacity-80">[Enter]</span>
+        </button>
+        <a
+          id="details-github"
+          href={initialProject.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-penguin-border text-penguin-blue hover:border-penguin-blue hover:text-penguin-br-cyan transition-colors font-semibold"
+        >
+          <Icon name="mdi:github" class="w-4 h-4" />
+          GitHub
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <script type="application/json" id="projects-page-data" set:html={projectsJson}></script>
 </Layout>
+
+<script>
+  interface ProjectEntry {
+    name: string;
+    title: string;
+    description: string;
+    image: string;
+    artwork: string;
+    artworkAnim: string;
+    date: string;
+    github: string;
+    tags: string[];
+  }
+
+  const SEL_KEY = 'igloo:selected-project';
+
+  function initProjectsPage() {
+    const grid = document.getElementById('projects-grid');
+    const dataEl = document.getElementById('projects-page-data');
+    if (!grid || !dataEl || grid.dataset.bound === 'true') return;
+    grid.dataset.bound = 'true';
+
+    const projects: ProjectEntry[] = JSON.parse(dataEl.textContent || '[]');
+    const tiles = Array.from(grid.querySelectorAll<HTMLButtonElement>('.project-tile'));
+    if (!projects.length || !tiles.length) return;
+
+    const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let selectedIdx = 0;
+    let showOriginal = false;
+
+    const detailsPaneTitle = document.getElementById('details-pane-title');
+    const detailsTitle = document.getElementById('details-title');
+    const detailsDate = document.getElementById('details-date');
+    const detailsImg = document.getElementById('details-img') as HTMLImageElement | null;
+    const detailsDesc = document.getElementById('details-description');
+    const detailsTags = document.getElementById('details-tags');
+    const detailsGithub = document.getElementById('details-github') as HTMLAnchorElement | null;
+    const viewToggle = document.getElementById('details-view-toggle');
+    const modeHint = document.getElementById('details-mode-hint');
+    const openReadmeBtn = document.getElementById('details-open-readme');
+
+    function syncDetails() {
+      const p = projects[selectedIdx];
+      if (!p) return;
+      if (detailsPaneTitle) detailsPaneTitle.textContent = `details :: ${p.name}`;
+      if (detailsTitle) detailsTitle.textContent = p.title;
+      if (detailsDate) detailsDate.textContent = p.date;
+      if (detailsDesc) detailsDesc.textContent = p.description;
+      if (detailsGithub) detailsGithub.href = p.github;
+
+      const reduced = reducedMotion();
+      if (detailsImg) {
+        const src = showOriginal ? p.image : reduced ? p.artwork : p.artworkAnim;
+        if (detailsImg.getAttribute('src') !== src) detailsImg.setAttribute('src', src);
+        detailsImg.alt = showOriginal ? `${p.title} original thumbnail` : `${p.title} miniature terminal artwork`;
+      }
+      if (viewToggle) {
+        viewToggle.textContent = showOriginal ? '[show artwork]' : '[show original]';
+      }
+      if (modeHint) {
+        modeHint.textContent = showOriginal
+          ? 'view: original jpg thumbnail'
+          : reduced
+            ? 'artwork: static (reduced motion)'
+            : 'artwork: animated webp';
+      }
+      if (detailsTags) {
+        detailsTags.innerHTML = p.tags
+          .map(
+            (t) =>
+              `<span class="text-[10px] px-2 py-0.5 border border-penguin-border text-penguin-cyan uppercase tracking-wide">${t}</span>`
+          )
+          .join('');
+      }
+    }
+
+    function selectIndex(idx: number, scrollIntoView = false, moveFocus = false) {
+      selectedIdx = Math.max(0, Math.min(tiles.length - 1, idx));
+      const reduced = reducedMotion();
+
+      tiles.forEach((tile, i) => {
+        const isSel = i === selectedIdx;
+        tile.setAttribute('data-selected', isSel ? 'true' : 'false');
+        tile.setAttribute('aria-selected', isSel ? 'true' : 'false');
+        tile.querySelector('.tile-chevron')?.classList.toggle('hidden', !isSel);
+        tile.querySelector('.tile-chevron')?.classList.toggle('inline', isSel);
+        tile.querySelector('.tile-title-chevron')?.classList.toggle('hidden', !isSel);
+        tile.querySelector('.tile-title-chevron')?.classList.toggle('inline', isSel);
+
+        const img = tile.querySelector<HTMLImageElement>('.tile-img');
+        if (img) {
+          const target = showOriginal
+            ? tile.dataset.image
+            : isSel && !reduced
+              ? tile.dataset.artworkAnim
+              : tile.dataset.artwork;
+          if (target && img.getAttribute('src') !== target) img.setAttribute('src', target);
+        }
+      });
+
+      try {
+        sessionStorage.setItem(SEL_KEY, projects[selectedIdx].name);
+      } catch {}
+
+      syncDetails();
+      if (moveFocus) {
+        tiles[selectedIdx]?.focus({ preventScroll: true });
+      }
+      if (scrollIntoView) {
+        tiles[selectedIdx]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }
+
+    const detailsPane = document.getElementById('project-details-pane');
+    const openSelectedReadme = () => {
+      const name = projects[selectedIdx]?.name;
+      if (name) {
+        window.dispatchEvent(new CustomEvent('igloo:open-project', { detail: { name } }));
+      }
+    };
+
+    // Determine initial selection from ?project= query or sessionStorage
+    const params = new URLSearchParams(window.location.search);
+    const queryName = params.get('project');
+    let savedName: string | null = null;
+    try {
+      savedName = sessionStorage.getItem(SEL_KEY);
+    } catch {}
+    const preferred = queryName || savedName;
+    if (preferred) {
+      const found = projects.findIndex((p) => p.name.toLowerCase() === preferred.toLowerCase());
+      if (found >= 0) selectedIdx = found;
+    }
+
+    tiles.forEach((tile, idx) => {
+      tile.addEventListener('click', () => {
+        selectIndex(idx);
+        if (window.innerWidth < 1024 && detailsPane) {
+          const rect = detailsPane.getBoundingClientRect();
+          if (rect.top > window.innerHeight * 0.72) {
+            detailsPane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      });
+      tile.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          selectIndex(idx);
+          openSelectedReadme();
+        }
+      });
+    });
+
+    viewToggle?.addEventListener('click', () => {
+      showOriginal = !showOriginal;
+      selectIndex(selectedIdx);
+    });
+
+    openReadmeBtn?.addEventListener('click', openSelectedReadme);
+
+    const onNav = (ev: Event) => {
+      if (!document.getElementById('projects-grid')) return;
+      const action = (ev as CustomEvent<{ action: string }>).detail?.action;
+      const cols = window.innerWidth >= 640 ? 2 : 1;
+      if (action === 'left') {
+        ev.preventDefault();
+        selectIndex(selectedIdx - 1, true, true);
+      } else if (action === 'right') {
+        ev.preventDefault();
+        selectIndex(selectedIdx + 1, true, true);
+      } else if (action === 'up') {
+        if (selectedIdx - cols >= 0) {
+          ev.preventDefault();
+          selectIndex(selectedIdx - cols, true, true);
+        }
+      } else if (action === 'down') {
+        if (selectedIdx + cols < tiles.length) {
+          ev.preventDefault();
+          selectIndex(selectedIdx + cols, true, true);
+        }
+      } else if (action === 'top') {
+        selectIndex(0, true, true);
+      } else if (action === 'bottom') {
+        selectIndex(tiles.length - 1, true, true);
+      } else if (action === 'enter') {
+        if (projects[selectedIdx]?.name) {
+          ev.preventDefault();
+          openSelectedReadme();
+        }
+      }
+    };
+
+    const win = window as unknown as { __iglooProjectsNav?: (e: Event) => void };
+    if (win.__iglooProjectsNav) window.removeEventListener('igloo:nav', win.__iglooProjectsNav);
+    win.__iglooProjectsNav = onNav;
+    window.addEventListener('igloo:nav', onNav);
+
+    selectIndex(selectedIdx);
+  }
+
+  initProjectsPage();
+  document.addEventListener('astro:page-load', initProjectsPage);
+</script>

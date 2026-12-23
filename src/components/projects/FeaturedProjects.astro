@@ -5,82 +5,151 @@ import { projects } from '../../navigation';
 const featuredProjects = projects.filter((p) => p.featured);
 ---
 
-<section class="bg-bg-dark py-16 md:py-24">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    {/* Section Header */}
-    <div class="mb-12">
-      <div class="flex items-center justify-between mb-8">
-        <div>
-          <h2 class="text-3xl md:text-4xl font-bold text-text-header mb-2">Featured Projects</h2>
-          <p class="text-text-dim max-w-2xl">Highlighted projects I'm proud of</p>
-        </div>
-        <a
-          href="/projects"
-          class="text-text-highlight hover:text-accent-hover transition-colors duration-200 font-medium"
-        >
-          View all →
-        </a>
-      </div>
-    </div>
+<section class="mb-8" id="featured-projects-section">
+  <div class="flex items-center justify-between gap-3 mb-4 text-xs">
+    <h2 class="text-sm sm:text-base font-bold text-penguin-fg flex items-center gap-2">
+      <span class="tui-chevron">&gt;</span>
+      <span>featured_projects</span>
+      <span class="text-penguin-dim-text font-normal hidden sm:inline">(h/l select · Enter inspect)</span>
+    </h2>
+    <a
+      href="/projects"
+      class="px-2.5 py-1 border border-penguin-border text-penguin-cyan hover:border-penguin-cyan hover:bg-penguin-bg transition-colors"
+    >
+      all projects ({projects.length}) →
+    </a>
+  </div>
 
-    {/* Projects Grid */}
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      {featuredProjects.map((project) => (
-        <div 
-          data-project-name={project.name}
-          class="group bg-bg-card border border-border-dim rounded-2xl hover:border-border-bright transition-all duration-300 flex flex-col h-full shadow-md hover:shadow-2xl hover:shadow-accent/10 cursor-pointer"
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="featured-grid">
+    {featuredProjects.map((project, idx) => (
+      <article
+        data-project-name={project.name}
+        data-featured-index={idx}
+        data-artwork={project.artwork}
+        data-artwork-anim={project.artworkAnim}
+        data-selected={idx === 0 ? 'true' : 'false'}
+        data-searchable={`${project.title} ${project.description} ${project.tags.join(' ')}`}
+        class="featured-tile tui-pane p-3 sm:p-4 cursor-pointer flex flex-col gap-3"
+      >
+        <span class="tui-pane-title flex items-center gap-1">
+          <span class={`featured-chevron tui-chevron ${idx === 0 ? 'inline' : 'hidden'}`}>&gt;</span>
+          <span>{project.name}</span>
+        </span>
+
+        <button
+          type="button"
+          class="featured-trigger text-left flex flex-col gap-3 grow cursor-pointer focus-visible:outline-penguin-orange"
+          aria-label={`Inspect ${project.title}`}
         >
-          {/* Thumbnail with padding */}
-          <div class="p-5">
-            <div class="overflow-hidden rounded-xl">
-              <img 
-                src={project.image} 
-                alt={project.title}
-                class="w-full h-full rounded-xl"
-              />
-            </div>
+          <div class="overflow-hidden border border-penguin-border bg-penguin-bg-dark mt-1 w-full">
+            <img
+              src={project.artwork}
+              alt={`${project.title} miniature terminal artwork`}
+              class="featured-img w-full aspect-[16/9] object-cover block"
+              loading="eager"
+            />
           </div>
 
-          {/* Content */}
-          <div class="px-8 pb-8 flex flex-col grow">
-            {/* Title and Date */}
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-2xl font-bold text-text-header group-hover:text-text-highlight transition-colors">
-                {project.title}
+          <div class="flex flex-col grow gap-2 w-full">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-bold text-penguin-fg flex items-center gap-1.5">
+                <span class={`featured-title-chevron tui-chevron ${idx === 0 ? 'inline' : 'hidden'}`}>›</span>
+                <span>{project.title}</span>
               </h3>
-              <span class="text-sm text-text-dim opacity-60 italic">{project.date}</span>
+              <span class="text-[11px] text-penguin-dim-text">{project.date}</span>
             </div>
 
-            {/* Description */}
-            <p class="text-text-dim text-base leading-relaxed mb-6 grow">
+            <p class="text-xs text-penguin-muted leading-relaxed grow">
               {project.description}
             </p>
-
-            {/* Tags with Icon */}
-            <div class="flex items-center gap-3 mt-auto">
-              <Icon name="mdi:tag" class="w-5 h-5 text-text-highlight shrink-0" />
-              <div class="flex flex-wrap gap-x-4 gap-y-2">
-                {project.tags.map((tag) => (
-                  <span class="text-xs text-text-highlight font-semibold tracking-wider uppercase">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* GitHub Link */}
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="mt-6 inline-flex items-center gap-2 text-sm text-text-highlight hover:text-accent-hover transition-colors font-bold"
-            >
-              <Icon name="mdi:github" class="w-5 h-5" />
-              View on GitHub
-            </a>
           </div>
+        </button>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-penguin-border/70">
+          <div class="flex flex-wrap gap-1.5">
+            {project.tags.map((tag) => (
+              <span class="text-[10px] px-1.5 py-0.5 border border-penguin-border text-penguin-cyan uppercase tracking-wide">
+                {tag}
+              </span>
+            ))}
+          </div>
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 text-[11px] text-penguin-blue hover:text-penguin-br-cyan font-semibold"
+          >
+            <Icon name="mdi:github" class="w-3.5 h-3.5" />
+            src
+          </a>
         </div>
-      ))}
-    </div>
+      </article>
+    ))}
   </div>
 </section>
+
+<script>
+  function initFeaturedTiles() {
+    const grid = document.getElementById('featured-grid');
+    if (!grid || grid.dataset.bound === 'true') return;
+    grid.dataset.bound = 'true';
+
+    const tiles = Array.from(grid.querySelectorAll<HTMLElement>('.featured-tile'));
+    if (tiles.length === 0) return;
+    const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let selected = 0;
+
+    function applySelection(idx: number) {
+      selected = (idx + tiles.length) % tiles.length;
+      tiles.forEach((tile, i) => {
+        const isSel = i === selected;
+        tile.setAttribute('data-selected', isSel ? 'true' : 'false');
+        tile.querySelector('.featured-chevron')?.classList.toggle('hidden', !isSel);
+        tile.querySelector('.featured-chevron')?.classList.toggle('inline', isSel);
+        tile.querySelector('.featured-title-chevron')?.classList.toggle('hidden', !isSel);
+        tile.querySelector('.featured-title-chevron')?.classList.toggle('inline', isSel);
+        const img = tile.querySelector<HTMLImageElement>('.featured-img');
+        if (img) {
+          const target = isSel && !reducedMotion() ? tile.dataset.artworkAnim : tile.dataset.artwork;
+          if (target && img.getAttribute('src') !== target) {
+            img.setAttribute('src', target);
+          }
+        }
+      });
+    }
+
+    tiles.forEach((tile, idx) => {
+      tile.addEventListener('mouseenter', () => applySelection(idx));
+      tile.querySelector('.featured-trigger')?.addEventListener('focus', () => applySelection(idx));
+    });
+
+    applySelection(0);
+
+    const onNav = (ev: Event) => {
+      if (!document.getElementById('featured-grid')) return;
+      const detail = (ev as CustomEvent<{ action: string }>).detail;
+      if (detail.action === 'left') {
+        ev.preventDefault();
+        applySelection(selected - 1);
+      } else if (detail.action === 'right') {
+        ev.preventDefault();
+        applySelection(selected + 1);
+      } else if (detail.action === 'enter') {
+        const name = tiles[selected]?.dataset.projectName;
+        if (name) {
+          ev.preventDefault();
+          window.dispatchEvent(new CustomEvent('igloo:open-project', { detail: { name } }));
+        }
+      }
+    };
+
+    // Replace previous listener on page-load
+    const win = window as unknown as { __iglooFeaturedNav?: (e: Event) => void };
+    if (win.__iglooFeaturedNav) window.removeEventListener('igloo:nav', win.__iglooFeaturedNav);
+    win.__iglooFeaturedNav = onNav;
+    window.addEventListener('igloo:nav', onNav);
+  }
+
+  initFeaturedTiles();
+  document.addEventListener('astro:page-load', initFeaturedTiles);
+</script>

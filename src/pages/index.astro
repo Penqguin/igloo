@@ -8,14 +8,14 @@ import Dashboard from '../components/Dashboard.astro';
 // Server-side seed: the latest commits snapshot from KV, inlined into the HTML
 // so first-time visitors get instant paint. Refresh happens in the background
 // (waitUntil) when stale — never blocking this render.
-const commitsSeed = await getCommitsSeed(Astro.locals);
+const commitsSeed = await getCommitsSeed();
 ---
 
 <Layout title="Home" description="Welcome to my portfolio website">
 	<Hero
 		headline="Hello! I'm Michael."
-		subheadline="Developer and Student"
-		bio="I'm a developer going into university and I'm interested in systems development and data science. I also enjoy snowboarding."
+		subheadline="Mathematics Student"
+		bio="I'm a mathematics student at the University of Waterloo interested in systems development and data science. I also enjoy snowboarding."
 		profileImage="/assets/profile-picture.jpg"
 		socialLinks={[
 			{ label: 'GitHub', url: 'https://github.com/penqguin' },

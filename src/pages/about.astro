@@ -1,129 +1,136 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Icon } from 'astro-icon/components';
+
+const skillGroups = [
+  {
+    title: 'Programming Languages',
+    color: 'var(--color-penguin-cyan)',
+    skills: ['C++', 'Python', 'TypeScript', 'JavaScript', 'Rust', 'SQL', 'Bash', 'HTML/CSS'],
+  },
+  {
+    title: 'Frameworks & Developer Tools',
+    color: 'var(--color-penguin-blue)',
+    skills: ['React', 'Node.js', 'REST APIs', 'Git', 'OpenCV', 'PyTest', 'Docker', 'Cloudflare'],
+  },
+  {
+    title: 'Systems & Engineering',
+    color: 'var(--color-penguin-br-magenta)',
+    skills: ['macOS APIs', 'LLM Integrations', 'UI/API Test Automation', 'Caching & Data Pipelines', 'Asynchronous Programming', 'CI/CD'],
+  },
+];
+
+const timeline = [
+  {
+    role: 'Bachelor of Mathematics, Honours Math',
+    org: 'University of Waterloo — Waterloo, ON',
+    period: 'Sep 2026 – Jun 2031 (expected)',
+    detail: 'Studying Honours Mathematics with a focus on systems development and data science',
+  },
+  {
+    role: 'Software Developer',
+    org: 'MasteryLab — Remote',
+    period: 'May 2025 – Sep 2025',
+    detail: 'Engineered scalable, AI-powered tutoring tools for enterprise clients, integrating LLMs and API workflows to deliver real-time, adaptive feedback',
+  },
+  {
+    role: 'Web Tester',
+    org: 'Savi Finance — Remote',
+    period: 'Sep 2024 – Jan 2025',
+    detail: 'Designed, developed and executed automated UI and API test scripts, identifying and tracking bugs before pushing to production',
+  },
+  {
+    role: 'Swim Instructor',
+    org: 'City of Toronto — Toronto, ON',
+    period: 'Jun 2024 – Jun 2026',
+    detail: 'Instructed and evaluated 300+ students across all age demographics, progressing complete beginners to certified assistant lifeguards',
+  },
+];
+
+const interests = [
+  { tag: 'snow', label: 'Snowboarding', desc: 'I should take more photos of this' },
+  { tag: 'foss', label: 'Open Source', desc: 'Contributing to community projects' },
+  { tag: 'algo', label: 'Problem Solving', desc: 'Algorithmic and creative challenges' },
+];
 ---
 
 <Layout title="About" description="Learn more about me">
-	<main class="bg-bg-dark min-h-screen py-16">
-		<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-			{/* Header */}
-			<div class="mb-12">
-				<div class="flex items-center gap-3">
-					<Icon name="mdi:account" class="text-4xl md:text-5xl text-text-highlight"></Icon>
-					<h1 class="text-4xl md:text-5xl font-bold text-text-header">About</h1>
-				</div>
-			</div>
+  <div class="mb-5">
+    <h1 class="text-xl sm:text-2xl font-bold text-penguin-fg flex items-center gap-2">
+      <span class="tui-chevron">&gt;</span>
+      <span>about</span>
+    </h1>
+    <p class="text-xs sm:text-sm text-penguin-muted mt-1">
+      Background, skills, experience, and interests.
+    </p>
+  </div>
 
-			{/* Content Sections */}
-			<div class="space-y-8">
-				{/* Bio Section */}
-				<section class="bg-bg-card border border-border-dim rounded-lg p-8">
-					<h2 class="text-2xl font-bold text-text-header mb-4">Background</h2>
-					<div class="space-y-4 text-text-dim leading-relaxed">
-						<p>
-							I'm Michael M, a developer and student with a passion for building solutions to complex problems. I'm currently studying Honours Mathematics at the University of Waterloo with a deep interest in systems development and data science.
-						</p>
-						<p>
-							My journey into programming started with curiosity about how things work. I've since developed strong skills in multiple programming languages and frameworks, always striving to write clean, maintainable code that makes a real impact.
-						</p>
-						<p>
-							Beyond coding, I'm an avid snowboarder — time on the mountain keeps me grounded and provides a nice balance to my technical pursuits. I believe in continuous learning and pushing myself to explore new technologies and methodologies.
-						</p>
-					</div>
-				</section>
+  <div class="space-y-6">
+    <!-- Background -->
+    <section class="tui-pane tui-pane-active p-5 sm:p-6" data-searchable="background waterloo honours math snowboarding systems data science">
+      <span class="tui-pane-title">bio :: background</span>
+      <div class="space-y-3 text-xs sm:text-sm text-penguin-muted leading-relaxed mt-1">
+        <p>
+          I'm Michael M, a developer and student with a passion for building solutions to complex problems. I'm currently studying Honours Mathematics at the University of Waterloo with a deep interest in systems development and data science.
+        </p>
+        <p>
+          My journey into programming started with curiosity about how things work. I've since developed strong skills in multiple programming languages and frameworks, always striving to write clean, maintainable code that makes a real impact.
+        </p>
+        <p>
+          Beyond coding, I'm an avid snowboarder — time on the mountain keeps me grounded and provides a nice balance to my technical pursuits. I believe in continuous learning and pushing myself to explore new technologies and methodologies.
+        </p>
+      </div>
+    </section>
 
-				{/* Skills Section */}
-				<section class="bg-bg-card border border-border-dim rounded-lg p-8">
-					<h2 class="text-2xl font-bold text-text-header mb-6">Skills & Technologies</h2>
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-						<div>
-							<h3 class="text-text-highlight font-semibold mb-3">Programming Languages</h3>
-							<div class="flex flex-wrap gap-2">
-								{['C++', 'Python', 'TypeScript', 'JavaScript', 'Rust', 'SQL', 'Bash', 'HTML/CSS'].map((skill) => (
-									<span class="px-3 py-1 bg-border-dim text-text-dim rounded-lg text-sm font-medium hover:bg-accent hover:text-bg-dark transition-colors">
-										{skill}
-									</span>
-								))}
-							</div>
-						</div>
+    <!-- Skills -->
+    <section class="tui-pane p-5 sm:p-6" data-searchable="skills languages frameworks systems rust c++ python typescript">
+      <span class="tui-pane-title">stack :: skills &amp; technologies</span>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-2">
+        {skillGroups.map((group) => (
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider mb-2.5" style={`color: ${group.color};`}>
+              {group.title}
+            </h2>
+            <div class="flex flex-wrap gap-1.5">
+              {group.skills.map((skill) => (
+                <span class="text-xs px-2 py-0.5 border border-penguin-border bg-penguin-bg-dark/80 text-penguin-fg hover:border-penguin-cyan hover:text-penguin-cyan transition-colors">
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
 
-						<div>
-							<h3 class="text-text-highlight font-semibold mb-3">Frameworks &amp; Developer Tools</h3>
-							<div class="flex flex-wrap gap-2">
-								{['React', 'Node.js', 'REST APIs', 'Git', 'OpenCV', 'PyTest', 'Docker', 'Cloudflare'].map((skill) => (
-									<span class="px-3 py-1 bg-border-dim text-text-dim rounded-lg text-sm font-medium hover:bg-accent hover:text-bg-dark transition-colors">
-										{skill}
-									</span>
-								))}
-							</div>
-						</div>
+    <!-- Experience & Education -->
+    <section class="tui-pane p-5 sm:p-6" data-searchable="experience education waterloo masterylab savi finance toronto">
+      <span class="tui-pane-title">log :: experience &amp; education</span>
+      <div class="space-y-4 mt-2">
+        {timeline.map((item) => (
+          <div class="border-l-2 border-penguin-blue pl-4 py-1">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-sm font-bold text-penguin-fg">{item.role}</h3>
+              <span class="text-[11px] text-penguin-orange">{item.period}</span>
+            </div>
+            <p class="text-xs text-penguin-cyan font-medium mt-0.5">{item.org}</p>
+            <p class="text-xs text-penguin-muted leading-relaxed mt-1.5">{item.detail}</p>
+          </div>
+        ))}
+      </div>
+    </section>
 
-						<div>
-							<h3 class="text-text-highlight font-semibold mb-3">Systems &amp; Engineering</h3>
-							<div class="flex flex-wrap gap-2">
-								{['macOS APIs', 'LLM Integrations', 'UI/API Test Automation', 'Caching & Data Pipelines', 'Asynchronous Programming', 'CI/CD'].map((skill) => (
-									<span class="px-3 py-1 bg-border-dim text-text-dim rounded-lg text-sm font-medium hover:bg-accent hover:text-bg-dark transition-colors">
-										{skill}
-									</span>
-								))}
-							</div>
-						</div>
-					</div>
-				</section>
-
-				{/* Experience Section */}
-				<section class="bg-bg-card border border-border-dim rounded-lg p-8">
-					<h2 class="text-2xl font-bold text-text-header mb-6">Experience & Education</h2>
-					<div class="space-y-6">
-						<div class="border-l-4 border-accent pl-6 py-2">
-							<h3 class="text-text-header font-semibold text-lg">Bachelor of Mathematics, Honours Math</h3>
-							<p class="text-text-highlight text-sm font-medium">University of Waterloo — Waterloo, ON</p>
-							<p class="text-text-dim text-xs mt-1">Sep 2026 – Jun 2031 (expected)</p>
-							<p class="text-text-dim mt-2">Studying Honours Mathematics with a focus on systems development and data science</p>
-						</div>
-
-						<div class="border-l-4 border-accent pl-6 py-2">
-							<h3 class="text-text-header font-semibold text-lg">Software Developer</h3>
-							<p class="text-text-highlight text-sm font-medium">MasteryLab — Remote</p>
-							<p class="text-text-dim text-xs mt-1">May 2025 – Sep 2025</p>
-							<p class="text-text-dim mt-2">Engineered scalable, AI-powered tutoring tools for enterprise clients, integrating LLMs and API workflows to deliver real-time, adaptive feedback</p>
-						</div>
-
-						<div class="border-l-4 border-accent pl-6 py-2">
-							<h3 class="text-text-header font-semibold text-lg">Web Tester</h3>
-							<p class="text-text-highlight text-sm font-medium">Savi Finance — Remote</p>
-							<p class="text-text-dim text-xs mt-1">Sep 2024 – Jan 2025</p>
-							<p class="text-text-dim mt-2">Designed, developed and executed automated UI and API test scripts, identifying and tracking bugs before pushing to production</p>
-						</div>
-
-						<div class="border-l-4 border-accent pl-6 py-2">
-							<h3 class="text-text-header font-semibold text-lg">Swim Instructor</h3>
-							<p class="text-text-highlight text-sm font-medium">City of Toronto — Toronto, ON</p>
-							<p class="text-text-dim text-xs mt-1">Jun 2024 – Jun 2026</p>
-							<p class="text-text-dim mt-2">Instructed and evaluated 300+ students across all age demographics, progressing complete beginners to certified assistant lifeguards</p>
-						</div>
-					</div>
-				</section>
-
-				{/* Interests Section */}
-				<section class="bg-bg-card border border-border-dim rounded-lg p-8">
-					<h2 class="text-2xl font-bold text-text-header mb-6">Interests & Hobbies</h2>
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-text-dim">
-						<div class="flex items-center gap-3">
-							<span class="text-2xl">&#xef69;</span>
-							<p><strong>Snowboarding</strong> - I should take more photos of this</p>
-						</div>
-						<div class="flex items-center gap-3">
-							<span class="text-2xl">&#xf0bae;</span>
-							<p><strong>Open Source</strong> - Contributing to community projects</p>
-						</div>
-						<div class="flex items-center gap-3">
-							<span class="text-2xl">&#xf12e;</span>
-							<p><strong>Problem Solving</strong> - Algorithmic and creative challenges</p>
-						</div>
-					</div>
-				</section>
-			</div>
-		</div>
-	</main>
+    <!-- Interests -->
+    <section class="tui-pane p-5 sm:p-6" data-searchable="interests hobbies snowboarding open source problem solving">
+      <span class="tui-pane-title">misc :: interests &amp; hobbies</span>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2 text-xs">
+        {interests.map((item) => (
+          <div class="border border-penguin-border bg-penguin-bg-dark/60 p-3">
+            <span class="text-penguin-orange font-bold">[{item.tag}]</span>
+            <p class="text-penguin-fg font-semibold mt-1">{item.label}</p>
+            <p class="text-penguin-muted mt-0.5">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
 </Layout>
