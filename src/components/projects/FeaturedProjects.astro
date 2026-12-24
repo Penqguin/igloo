@@ -6,15 +6,15 @@ const featuredProjects = projects.filter((p) => p.featured);
 ---
 
 <section class="mb-8" id="featured-projects-section">
-  <div class="flex items-center justify-between gap-3 mb-4 text-xs">
-    <h2 class="text-sm sm:text-base font-bold text-penguin-fg flex items-center gap-2">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <h2 class="text-xl sm:text-2xl font-bold text-penguin-fg flex items-center gap-2">
       <span class="tui-chevron">&gt;</span>
       <span>featured_projects</span>
-      <span class="text-penguin-dim-text font-normal hidden sm:inline">(h/l select · Enter inspect)</span>
+      <span class="text-xs sm:text-sm text-penguin-dim-text font-normal hidden sm:inline">(h/l select · Enter inspect)</span>
     </h2>
     <a
       href="/projects"
-      class="px-2.5 py-1 border border-penguin-border text-penguin-cyan hover:border-penguin-cyan hover:bg-penguin-bg transition-colors"
+      class="text-sm sm:text-base font-semibold px-3.5 py-1.5 border border-penguin-border text-penguin-cyan hover:border-penguin-cyan hover:bg-penguin-bg transition-colors shrink-0"
     >
       all projects ({projects.length}) →
     </a>
