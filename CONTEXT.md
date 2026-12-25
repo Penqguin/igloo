@@ -25,7 +25,7 @@ A miniature terminal illustration of the project’s defining feature, displayed
 _Avoid_: Screenshot
 
 **Window**:
-A numbered portfolio section in the top navigation bar. Each window has its own address and remembers the visitor’s place during a session.
+A numbered portfolio section reachable from the navigation bar on wider screens or the side drawer on phones. Each window has its own address and remembers the visitor’s place during a session.
 _Avoid_: Browser tab
 
 **Mode**:

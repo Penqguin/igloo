@@ -248,9 +248,18 @@ html[data-mode="VISUAL"] .tui-pane[data-selected="true"] {
   }
 }
 
-/* Mobile scroll cue for overflowing top bar */
-.header-scroll-fade {
-  background: linear-gradient(to right, transparent, var(--surface-chrome));
+/* Keep window switches instant across all viewports (no View Transition cross-fade) */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none !important;
+}
+
+/* Hide slim mobile bottom dock during full-screen overlays on phones */
+@media (max-width: 639px) {
+  html[data-overlay-open="true"] #tui-bottom-dock {
+    display: none !important;
+  }
 }
 
 /* Clean printing for /resume */
@@ -258,6 +267,7 @@ html[data-mode="VISUAL"] .tui-pane[data-selected="true"] {
   .tui-wallpaper,
   .tui-backdrop,
   #tui-header,
+  #tui-mobile-drawer,
   #tui-bottom-dock,
   #tui-help-modal,
   #tui-boot-overlay,

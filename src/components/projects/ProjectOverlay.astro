@@ -6,7 +6,7 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
 
 <div
   id="project-overlay"
-  class="fixed inset-0 z-1000 hidden items-center justify-center p-3 sm:p-6 overflow-hidden"
+  class="fixed inset-0 z-1000 hidden items-center justify-center p-0 sm:p-6 overflow-hidden"
   aria-modal="true"
   aria-labelledby="project-title"
   role="dialog"
@@ -21,26 +21,37 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
   <!-- Modal Content -->
   <div
     id="overlay-content"
-    class="relative tui-pane tui-pane-active bg-penguin-bg w-full max-w-5xl max-h-full flex flex-col shadow-2xl transition-all duration-200 translate-y-4 opacity-0"
+    class="relative tui-pane tui-pane-active bg-penguin-bg w-full max-w-5xl h-[100dvh] sm:h-auto max-h-full border-0 sm:border pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col shadow-2xl transition-all duration-200 translate-y-4 opacity-0"
   >
-    <span class="tui-pane-title" id="overlay-pane-title">readme :: viewer</span>
-    <div class="flex items-center justify-between px-4 py-2 border-b border-penguin-border bg-penguin-bg-dark text-xs shrink-0">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="tui-chevron">&gt;</span>
+    <span class="tui-pane-title hidden sm:inline" id="overlay-pane-title">readme :: viewer</span>
+    <div class="flex items-center justify-between gap-2 px-4 py-0 sm:py-2 min-h-11 sm:min-h-0 border-b border-penguin-border bg-penguin-bg-dark text-xs shrink-0">
+      <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+        <button
+          type="button"
+          id="overlay-back-btn"
+          data-close-overlay="true"
+          class="min-h-11 px-3 -ml-4 inline-flex items-center gap-1 text-penguin-orange font-bold sm:hidden shrink-0 cursor-pointer"
+          aria-label="Back to page"
+        >
+          <span aria-hidden="true">←</span>
+          <span>back</span>
+        </button>
+        <span class="tui-chevron hidden sm:inline">&gt;</span>
         <span id="overlay-breadcrumb" class="text-penguin-cyan truncate">projects</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button
           type="button"
           id="overlay-art-toggle"
-          class="px-2 py-0.5 border border-penguin-border text-penguin-muted hover:border-penguin-cyan hover:text-penguin-cyan cursor-pointer"
+          class="min-h-9 sm:min-h-0 px-2.5 sm:px-2 py-0.5 border border-penguin-border text-penguin-muted hover:border-penguin-cyan hover:text-penguin-cyan cursor-pointer"
         >
           [original]
         </button>
         <button
           type="button"
           id="close-overlay"
-          class="px-2 py-0.5 border border-penguin-border text-penguin-orange hover:border-penguin-orange cursor-pointer"
+          data-close-overlay="true"
+          class="hidden sm:inline-flex px-2 py-0.5 border border-penguin-border text-penguin-orange hover:border-penguin-orange cursor-pointer"
           aria-label="Close README viewer"
         >
           [Esc]
@@ -128,10 +139,20 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
     border: 1px solid var(--color-penguin-border);
     border-radius: 2px;
   }
+
+  /* Override unlayered .tui-pane border/shadow on phones for true edge-to-edge full-screen */
+  @media (max-width: 639px) {
+    #overlay-content {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
 </style>
 
 <script>
   import { marked } from 'marked';
+  import { navigate } from 'astro:transitions/client';
 
   interface ProjectData {
     name: string;
@@ -156,9 +177,24 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
     let activeProject: ProjectData | null = null;
     let showOriginal = false;
     let closeTimer: number | undefined;
+    let restoreScrollRaf: number | undefined;
     let fetchToken = 0;
     let activeFetchController: AbortController | null = null;
     let lastFocused: HTMLElement | null = null;
+    let savedScrollY: number | null = null;
+    let pushedOverlayEntry = false;
+
+    function getReadmeHashName(): string | null {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#readme=')) return null;
+      const rawName = hash.slice('#readme='.length);
+      if (!rawName) return null;
+      try {
+        return decodeURIComponent(rawName);
+      } catch {
+        return null;
+      }
+    }
 
     const ALLOWED_TAGS = new Set([
       'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
@@ -294,6 +330,7 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
       overlay: document.getElementById('project-overlay'),
       backdrop: document.getElementById('overlay-backdrop'),
       content: document.getElementById('overlay-content'),
+      mobileBackBtn: document.getElementById('overlay-back-btn'),
       closeBtn: document.getElementById('close-overlay'),
       artToggle: document.getElementById('overlay-art-toggle'),
       scrollContainer: document.getElementById('overlay-scroll'),
@@ -383,16 +420,25 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
       }
     }
 
-    function openOverlay(projectName: string) {
+    function openOverlay(projectName: string, options: { syncHistory?: boolean } = {}) {
+      const { syncHistory = true } = options;
       const project = projects.find((p) => p.name.toLowerCase() === projectName.toLowerCase());
       if (!project) return;
+      const wasClosing = closeTimer !== undefined;
       if (closeTimer !== undefined) {
         window.clearTimeout(closeTimer);
         closeTimer = undefined;
       }
+      if (restoreScrollRaf !== undefined) {
+        window.cancelAnimationFrame(restoreScrollRaf);
+        restoreScrollRaf = undefined;
+      }
 
       const els = getEls();
       const wasHidden = els.overlay?.classList.contains('hidden') ?? true;
+      if (wasHidden || savedScrollY === null) {
+        savedScrollY = window.scrollY;
+      }
       if (wasHidden && document.activeElement instanceof HTMLElement) {
         lastFocused = document.activeElement;
       }
@@ -422,20 +468,44 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
 
       els.overlay?.classList.remove('hidden');
       els.overlay?.classList.add('flex');
+      document.documentElement.setAttribute('data-overlay-open', 'true');
+
+      // Update hash history BEFORE locking body overflow so Astro's router captures the true scrollY
+      if (syncHistory) {
+        const targetHash = `#readme=${encodeURIComponent(project.name)}`;
+        if (window.location.hash !== targetHash) {
+          if (wasHidden && !window.location.hash.startsWith('#readme=')) {
+            pushedOverlayEntry = true;
+            void navigate(targetHash);
+          } else {
+            void navigate(targetHash, { history: 'replace' });
+          }
+        }
+      }
+
       document.body.style.overflow = 'hidden';
 
       requestAnimationFrame(() => {
         els.backdrop?.classList.replace('opacity-0', 'opacity-100');
         els.content?.classList.replace('opacity-0', 'opacity-100');
         els.content?.classList.replace('translate-y-4', 'translate-y-0');
-        if (wasHidden) els.closeBtn?.focus();
+        if (wasHidden || wasClosing) {
+          const targetBtn = window.innerWidth < 640 ? els.mobileBackBtn : els.closeBtn;
+          targetBtn?.focus({ preventScroll: true });
+        }
       });
 
       fetchReadme(project);
     }
 
-    function closeOverlay(immediate = false) {
+    function closeOverlay(immediate = false, restoreScroll = true) {
       const els = getEls();
+      const isHidden = !els.overlay || els.overlay.classList.contains('hidden');
+      const isClosing = closeTimer !== undefined;
+      if (!immediate && (isHidden || isClosing)) {
+        return;
+      }
+
       activeFetchController?.abort();
       activeFetchController = null;
       fetchToken++;
@@ -444,12 +514,30 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
         window.clearTimeout(closeTimer);
         closeTimer = undefined;
       }
+      if (restoreScrollRaf !== undefined) {
+        window.cancelAnimationFrame(restoreScrollRaf);
+        restoreScrollRaf = undefined;
+      }
+
+      const targetScrollY = restoreScroll ? savedScrollY : null;
+      savedScrollY = null;
 
       const restoreFocus = () => {
         if (!immediate && lastFocused?.isConnected) {
-          lastFocused.focus();
+          lastFocused.focus({ preventScroll: true });
         }
         lastFocused = null;
+      };
+
+      const restoreScrollPosition = () => {
+        document.body.style.overflow = '';
+        if (targetScrollY !== null) {
+          window.scrollTo({ top: targetScrollY, behavior: 'instant' });
+          restoreScrollRaf = window.requestAnimationFrame(() => {
+            restoreScrollRaf = undefined;
+            window.scrollTo({ top: targetScrollY, behavior: 'instant' });
+          });
+        }
       };
 
       els.backdrop?.classList.replace('opacity-100', 'opacity-0');
@@ -459,24 +547,50 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
       if (immediate) {
         els.overlay?.classList.add('hidden');
         els.overlay?.classList.remove('flex');
-        document.body.style.overflow = '';
+        document.documentElement.removeAttribute('data-overlay-open');
+        restoreScrollPosition();
         restoreFocus();
         return;
       }
+
+      restoreScrollPosition();
 
       closeTimer = window.setTimeout(() => {
         closeTimer = undefined;
         els.overlay?.classList.add('hidden');
         els.overlay?.classList.remove('flex');
-        document.body.style.overflow = '';
+        document.documentElement.removeAttribute('data-overlay-open');
         restoreFocus();
       }, 180);
     }
 
+    function requestCloseOverlay() {
+      if (pushedOverlayEntry && window.location.hash.startsWith('#readme=')) {
+        pushedOverlayEntry = false;
+        closeOverlay(false, true);
+        history.back();
+        return;
+      }
+      if (window.location.hash.startsWith('#readme=')) {
+        history.replaceState(history.state, '', window.location.pathname + window.location.search);
+      }
+      closeOverlay(false, true);
+    }
+
+    function syncFromHash() {
+      const hashName = getReadmeHashName();
+      if (!hashName) return;
+      const { overlay } = getEls();
+      const isHidden = !overlay || overlay.classList.contains('hidden');
+      if (isHidden || activeProject?.name.toLowerCase() !== hashName.toLowerCase()) {
+        openOverlay(hashName, { syncHistory: false });
+      }
+    }
+
     document.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
-      if (target.closest('#close-overlay') || target.id === 'overlay-backdrop') {
-        closeOverlay();
+      if (target.closest('[data-close-overlay]') || target.id === 'overlay-backdrop') {
+        requestCloseOverlay();
         return;
       }
       if (target.closest('#overlay-art-toggle')) {
@@ -497,11 +611,29 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
       if (name) openOverlay(name);
     });
 
+    window.addEventListener('popstate', () => {
+      const hashName = getReadmeHashName();
+      const { overlay } = getEls();
+      const isHidden = !overlay || overlay.classList.contains('hidden');
+      if (!hashName) {
+        if (!isHidden && closeTimer === undefined) {
+          pushedOverlayEntry = false;
+          closeOverlay(false, true);
+        }
+        return;
+      }
+      if (isHidden || activeProject?.name.toLowerCase() !== hashName.toLowerCase()) {
+        // Returning to #readme= via browser Forward means an in-app entry sits behind it
+        pushedOverlayEntry = true;
+        openOverlay(hashName, { syncHistory: false });
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
       const { overlay } = getEls();
       if (!overlay || overlay.classList.contains('hidden')) return;
       if (e.key === 'Escape') {
-        closeOverlay();
+        requestCloseOverlay();
         return;
       }
       if (e.key === 'Tab') {
@@ -520,14 +652,16 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
     });
 
     document.addEventListener('astro:before-preparation', () => {
-      const { overlay } = getEls();
-      if (overlay && !overlay.classList.contains('hidden')) {
-        closeOverlay(true);
-      } else if (closeTimer !== undefined) {
-        window.clearTimeout(closeTimer);
-        closeTimer = undefined;
-        document.body.style.overflow = '';
+      pushedOverlayEntry = false;
+      savedScrollY = null;
+      if (restoreScrollRaf !== undefined) {
+        window.cancelAnimationFrame(restoreScrollRaf);
+        restoreScrollRaf = undefined;
       }
+      closeOverlay(true, false);
     });
+
+    syncFromHash();
+    document.addEventListener('astro:page-load', syncFromHash);
   }
 </script>

@@ -1,26 +1,68 @@
 ---
-import { windows, externalLinks } from '../../navigation';
+import { Icon } from 'astro-icon/components';
+import { windows, externalLinks, footerData } from '../../navigation';
+import { themeNames } from '../../themes';
 
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const isActive = (href: string) => {
   const clean = href.replace(/\/+$/, '') || '/';
   return clean === '/' ? pathname === '/' : pathname.startsWith(clean);
 };
+const activeWindow = windows.find((win) => isActive(win.href));
+const activeWindowLabel = activeWindow ? `${activeWindow.index}:${activeWindow.windowName}` : pathname.slice(1) || 'home';
+const { contentLinks } = footerData;
 ---
 
 <header
   id="tui-header"
-  class="sticky top-0 z-50 border-b border-penguin-border text-xs select-none"
+  class="sticky top-0 z-50 border-b border-penguin-border text-xs select-none pt-[env(safe-area-inset-top)]"
   style="background-color: var(--surface-chrome); backdrop-filter: var(--surface-blur); -webkit-backdrop-filter: var(--surface-blur);"
   transition:persist="tmux-header"
 >
   <div class="relative max-w-7xl mx-auto">
-    <nav class="flex items-stretch justify-between gap-2 overflow-x-auto tui-scroll pr-6 sm:pr-0" aria-label="Portfolio windows">
+    <!-- Slim Mobile Top Bar (< 640px) -->
+    <div class="flex sm:hidden items-stretch justify-between min-h-11">
+      <div class="flex items-stretch min-w-0">
+        <a
+          href="/"
+          class="flex items-center gap-1.5 px-3 bg-penguin-blue text-penguin-bg-dark font-bold hover:bg-penguin-br-cyan transition-colors shrink-0"
+          title="Session: igloo (Window 1)"
+        >
+          <span class="text-penguin-bg-dark inline-flex items-center" aria-hidden="true">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square">
+              <rect x="1.5" y="2.5" width="13" height="11" />
+              <path d="M4.2 6l2.4 2-2.4 2M8 10h3.5" />
+            </svg>
+          </span>
+          <span>igloo</span>
+        </a>
+        <div class="flex items-center gap-1.5 px-3 min-w-0 text-penguin-blue font-bold">
+          <span aria-hidden="true">●</span>
+          <span id="tui-mobile-current-win" class="truncate">{activeWindowLabel}</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="tui-drawer-open"
+        class="flex items-center justify-center min-w-11 min-h-11 px-3 text-penguin-fg hover:text-penguin-cyan border-l border-penguin-border/40 transition-colors cursor-pointer shrink-0"
+        aria-label="Open navigation menu"
+        aria-controls="tui-mobile-drawer-panel"
+        aria-expanded="false"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+          <path d="M3 5h14M3 10h14M3 15h14" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Desktop tmux Navigation Bar (>= 640px) -->
+    <nav class="hidden sm:flex items-stretch justify-between gap-2 overflow-x-auto tui-scroll" aria-label="Portfolio windows">
       <div class="flex items-stretch shrink-0">
         <!-- Blue tmux session badge matching ~/.config/tmux/tmux.conf -->
         <a
           href="/"
-          class="flex items-center gap-1.5 px-3 py-2 sm:py-1.5 bg-penguin-blue text-penguin-bg-dark font-bold hover:bg-penguin-br-cyan transition-colors shrink-0"
+          class="flex items-center gap-1.5 px-3 py-1.5 bg-penguin-blue text-penguin-bg-dark font-bold hover:bg-penguin-br-cyan transition-colors shrink-0"
           title="Session: igloo (Window 1)"
         >
           <span class="text-penguin-bg-dark inline-flex items-center" aria-hidden="true">
@@ -42,7 +84,7 @@ const isActive = (href: string) => {
                 data-window-index={win.index}
                 data-window-href={win.href}
                 aria-current={active ? 'page' : undefined}
-                class={`tmux-win-link flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 whitespace-nowrap border-r border-penguin-border/40 transition-colors ${
+                class={`tmux-win-link flex items-center gap-1.5 px-3 py-1.5 whitespace-nowrap border-r border-penguin-border/40 transition-colors ${
                   active
                     ? 'bg-penguin-bg text-penguin-blue font-bold'
                     : 'text-penguin-dim-text hover:text-penguin-fg hover:bg-penguin-bg/60'
@@ -63,7 +105,7 @@ const isActive = (href: string) => {
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            class="flex items-center gap-1 px-2.5 py-2 sm:py-1.5 text-penguin-dim-text hover:text-penguin-cyan transition-colors border-l border-penguin-border/40 whitespace-nowrap"
+            class="flex items-center gap-1 px-2.5 py-1.5 text-penguin-dim-text hover:text-penguin-cyan transition-colors border-l border-penguin-border/40 whitespace-nowrap"
             title="Open external Notes site"
           >
             <span>{link.windowName}</span>
@@ -73,7 +115,7 @@ const isActive = (href: string) => {
         <button
           type="button"
           id="tui-surface-toggle"
-          class="flex items-center gap-1 px-2.5 py-2 sm:py-1.5 text-penguin-muted hover:text-penguin-cyan transition-colors border-l border-penguin-border/40 cursor-pointer whitespace-nowrap"
+          class="flex items-center gap-1 px-2.5 py-1.5 text-penguin-muted hover:text-penguin-cyan transition-colors border-l border-penguin-border/40 cursor-pointer whitespace-nowrap"
           title="Toggle translucent glass / solid background (:theme)"
           aria-label="Toggle translucent or solid background"
         >
@@ -82,7 +124,7 @@ const isActive = (href: string) => {
         <button
           type="button"
           id="tui-help-trigger"
-          class="flex items-center px-3 sm:px-2.5 py-2 sm:py-1.5 text-penguin-orange hover:bg-penguin-bg transition-colors border-l border-penguin-border/40 cursor-pointer font-bold"
+          class="flex items-center px-2.5 py-1.5 text-penguin-orange hover:bg-penguin-bg transition-colors border-l border-penguin-border/40 cursor-pointer font-bold"
           title="Keyboard shortcuts (?)"
           aria-label="Show keyboard shortcuts"
         >
@@ -90,6 +132,144 @@ const isActive = (href: string) => {
         </button>
       </div>
     </nav>
-    <div class="pointer-events-none absolute inset-y-0 right-0 w-7 header-scroll-fade sm:hidden" aria-hidden="true"></div>
   </div>
 </header>
+
+<!-- Mobile Right-Hand Navigation Drawer (< 640px) -->
+<div
+  id="tui-mobile-drawer"
+  class="fixed inset-0 z-[900] hidden sm:hidden text-xs"
+  aria-hidden="true"
+  transition:persist="mobile-drawer"
+>
+  <div
+    id="tui-drawer-backdrop"
+    class="absolute inset-0 bg-penguin-black/75 backdrop-blur-[2px] opacity-0 transition-opacity duration-150"
+  ></div>
+
+  <aside
+    id="tui-mobile-drawer-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Portfolio navigation"
+    class="absolute inset-y-0 right-0 w-[78vw] max-w-xs bg-penguin-bg-dark border-l border-penguin-border shadow-2xl flex flex-col translate-x-full transition-transform duration-150 ease-out pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)]"
+  >
+    <!-- Drawer Header -->
+    <div class="flex items-center justify-between min-h-11 pl-4 border-b border-penguin-border shrink-0">
+      <span class="font-bold text-penguin-cyan tracking-wide">menu :: igloo</span>
+      <button
+        type="button"
+        id="tui-drawer-close"
+        class="flex items-center justify-center min-w-11 min-h-11 text-penguin-orange hover:bg-penguin-bg transition-colors border-l border-penguin-border/40 cursor-pointer"
+        aria-label="Close navigation menu"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+          <path d="M3 3l10 10M13 3L3 13" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Content -->
+    <div class="flex-1 overflow-y-auto tui-scroll p-3 space-y-5">
+      <!-- Windows -->
+      <nav aria-label="Mobile portfolio windows" class="space-y-1">
+        <p class="px-2 pb-1 text-[10px] uppercase tracking-wider text-penguin-dim-text">windows</p>
+        {windows.map((win) => {
+          const active = isActive(win.href);
+          return (
+            <a
+              href={win.href}
+              data-window-index={win.index}
+              data-window-href={win.href}
+              data-drawer-link="true"
+              aria-current={active ? 'page' : undefined}
+              class={`tmux-win-link flex items-center justify-between min-h-11 px-3 border transition-colors ${
+                active
+                  ? 'bg-penguin-bg text-penguin-blue font-bold border-penguin-cyan/70'
+                  : 'text-penguin-fg border-penguin-border/40 hover:border-penguin-border hover:bg-penguin-bg/60'
+              }`}
+            >
+              <span class="flex items-center gap-2">
+                <span class={`tmux-win-dot ${active ? 'inline' : 'hidden'} text-penguin-blue`} aria-hidden="true">●</span>
+                <span>{win.index}:{win.windowName}</span>
+              </span>
+              <span class="text-penguin-dim-text text-[11px]">{win.text}</span>
+            </a>
+          );
+        })}
+
+        {externalLinks.map((link) => (
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-drawer-link="true"
+            class="flex items-center justify-between min-h-11 px-3 border border-penguin-border/40 text-penguin-muted hover:text-penguin-cyan hover:border-penguin-cyan/60 hover:bg-penguin-bg/60 transition-colors"
+          >
+            <span>{link.windowName}</span>
+            <span class="text-penguin-cyan" aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </nav>
+
+      <!-- Appearance -->
+      <div class="space-y-2">
+        <p class="px-2 text-[10px] uppercase tracking-wider text-penguin-dim-text">appearance</p>
+
+        <button
+          type="button"
+          id="tui-drawer-surface-toggle"
+          class="w-full min-h-11 px-3 flex items-center justify-between border border-penguin-border/60 bg-penguin-bg/50 text-penguin-fg hover:border-penguin-cyan transition-colors cursor-pointer"
+          aria-label="Toggle translucent or solid background"
+        >
+          <span>surface</span>
+          <span id="tui-drawer-surface-label" class="text-penguin-cyan">glass (90%)</span>
+        </button>
+
+        <details id="tui-drawer-theme-details" class="group border border-penguin-border/60 bg-penguin-bg/50">
+          <summary class="min-h-11 px-3 flex items-center justify-between cursor-pointer list-none select-none text-penguin-fg [&::-webkit-details-marker]:hidden">
+            <span>theme</span>
+            <span class="flex items-center gap-2">
+              <span id="tui-drawer-theme-current" class="text-penguin-cyan">penguin</span>
+              <span class="text-penguin-dim-text transition-transform duration-150 group-open:rotate-90" aria-hidden="true">▸</span>
+            </span>
+          </summary>
+          <div class="grid grid-cols-2 gap-1.5 p-2.5 pt-1 border-t border-penguin-border/40" id="tui-drawer-theme-list">
+            {themeNames.map((name) => (
+              <button
+                type="button"
+                data-theme-choice={name}
+                aria-pressed={name === 'penguin' ? 'true' : 'false'}
+                class="min-h-9 px-2.5 text-left border border-penguin-border/60 bg-penguin-bg-dark/80 text-penguin-muted hover:border-penguin-cyan hover:text-penguin-fg transition-colors cursor-pointer truncate"
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Drawer Footer: Socials + Visitor Count -->
+    <div class="border-t border-penguin-border p-3 space-y-2.5 shrink-0 bg-penguin-bg-dark">
+      <div class="flex items-center gap-2">
+        {contentLinks.map((link) => (
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 min-h-10 px-2.5 inline-flex items-center justify-center gap-1.5 border border-penguin-border/60 text-penguin-muted hover:border-penguin-cyan hover:text-penguin-cyan transition-colors"
+            aria-label={link.text}
+          >
+            <Icon name={link.logo} class="w-4 h-4" />
+            <span>{link.text}</span>
+          </a>
+        ))}
+      </div>
+      <div class="flex items-center justify-between px-1 text-[11px] text-penguin-dim-text">
+        <span>visitors</span>
+        <span data-visitor-count class="text-penguin-cyan">...</span>
+      </div>
+    </div>
+  </aside>
+</div>

@@ -47,6 +47,8 @@ let bootTimers: number[] = [];
 let activeFilter = '';
 let initialized = false;
 let lastFocusedBeforeHelp: HTMLElement | null = null;
+let drawerCloseTimer: number | undefined;
+let lastFocusedBeforeDrawer: HTMLElement | null = null;
 
 function readSession<T>(key: string, fallback: T): T {
   try {
@@ -224,6 +226,17 @@ function setTheme(name: string) {
   document.documentElement.dataset.theme = name;
   const picker = document.querySelector<HTMLSelectElement>('#theme-picker');
   if (picker) picker.value = name;
+  const drawerCurrent = document.getElementById('tui-drawer-theme-current');
+  if (drawerCurrent) drawerCurrent.textContent = name;
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]').forEach((btn) => {
+    const active = btn.dataset.themeChoice === name;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.classList.toggle('border-penguin-cyan', active);
+    btn.classList.toggle('text-penguin-cyan', active);
+    btn.classList.toggle('font-bold', active);
+    btn.classList.toggle('border-penguin-border/60', !active);
+    btn.classList.toggle('text-penguin-muted', !active);
+  });
   const hex = document.getElementById('theme-hex');
   if (hex) hex.textContent = getComputedStyle(document.documentElement).getPropertyValue('--color-penguin-bg').trim();
   try { localStorage.setItem('igloo:theme', name); } catch {}
@@ -231,6 +244,8 @@ function setTheme(name: string) {
 
 document.addEventListener('astro:before-swap', (event) => {
   event.newDocument.documentElement.dataset.theme = currentTheme();
+  event.newDocument.documentElement.setAttribute('data-surface', getSurface());
+  event.newDocument.documentElement.setAttribute('data-mode', currentMode);
 });
 document.addEventListener('change', ({target}) => {
   if (target instanceof HTMLSelectElement && target.id === 'theme-picker') setTheme(target.value);
@@ -248,6 +263,10 @@ function setSurface(surface: 'glass' | 'solid'): void {
   document.querySelectorAll('#tui-surface-label, #theme-opacity').forEach(label => {
     label.textContent = surface === 'solid' ? '100%' : '90%';
   });
+  const drawerLabel = document.getElementById('tui-drawer-surface-label');
+  if (drawerLabel) {
+    drawerLabel.textContent = surface === 'solid' ? 'solid (100%)' : 'glass (90%)';
+  }
 }
 
 function applySearchFilter(query: string): number {
@@ -255,7 +274,7 @@ function applySearchFilter(query: string): number {
   const pill = document.getElementById('tui-filter-pill');
   if (pill) {
     if (activeFilter) {
-      pill.textContent = `/${activeFilter}`;
+      pill.textContent = `/${activeFilter} ×`;
       pill.classList.remove('hidden');
     } else {
       pill.classList.add('hidden');
@@ -286,20 +305,36 @@ function updateActiveWindow(): void {
   const pathEl = document.getElementById('tui-path');
   if (pathEl) pathEl.textContent = getDisplayPath(clean);
 
+  const activeWin = windows.find((w) => (w.href === '/' ? clean === '/' : clean.startsWith(w.href)));
+  const mobileWinEl = document.getElementById('tui-mobile-current-win');
+  if (mobileWinEl) {
+    mobileWinEl.textContent = activeWin ? `${activeWin.index}:${activeWin.windowName}` : clean.slice(1) || 'home';
+  }
+
   document.querySelectorAll<HTMLAnchorElement>('.tmux-win-link').forEach((link) => {
     const href = getCleanPath(link.dataset.windowHref || '/');
     const active = href === '/' ? clean === '/' : clean.startsWith(href);
     const dot = link.querySelector('.tmux-win-dot');
+    const isDrawerLink = link.dataset.drawerLink === 'true';
     if (active) {
       link.setAttribute('aria-current', 'page');
       link.classList.add('bg-penguin-bg', 'text-penguin-blue', 'font-bold');
-      link.classList.remove('text-penguin-dim-text');
+      link.classList.remove('text-penguin-dim-text', 'text-penguin-fg');
+      if (isDrawerLink) {
+        link.classList.add('border-penguin-cyan/70');
+        link.classList.remove('border-penguin-border/40');
+      }
       dot?.classList.remove('hidden');
       dot?.classList.add('inline');
     } else {
       link.removeAttribute('aria-current');
       link.classList.remove('bg-penguin-bg', 'text-penguin-blue', 'font-bold');
-      link.classList.add('text-penguin-dim-text');
+      if (isDrawerLink) {
+        link.classList.add('text-penguin-fg', 'border-penguin-border/40');
+        link.classList.remove('border-penguin-cyan/70');
+      } else {
+        link.classList.add('text-penguin-dim-text');
+      }
       dot?.classList.add('hidden');
       dot?.classList.remove('inline');
     }
@@ -326,6 +361,76 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
       'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
     )
   ).filter((el) => el.offsetParent !== null || el.getClientRects().length > 0);
+}
+
+function isDrawerOpen(): boolean {
+  const drawer = document.getElementById('tui-mobile-drawer');
+  return Boolean(drawer && !drawer.classList.contains('hidden'));
+}
+
+function setDrawerOpen(open: boolean, immediate = false): void {
+  const drawer = document.getElementById('tui-mobile-drawer');
+  const backdrop = document.getElementById('tui-drawer-backdrop');
+  const panel = document.getElementById('tui-mobile-drawer-panel');
+  const trigger = document.getElementById('tui-drawer-open');
+  const closeBtn = document.getElementById('tui-drawer-close');
+  if (!drawer || !backdrop || !panel) return;
+
+  if (drawerCloseTimer !== undefined) {
+    window.clearTimeout(drawerCloseTimer);
+    drawerCloseTimer = undefined;
+  }
+
+  if (open) {
+    if (drawer.classList.contains('hidden')) {
+      lastFocusedBeforeDrawer = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    showPromptBar(false);
+    hideSuggestions();
+    drawer.classList.remove('hidden');
+    drawer.setAttribute('aria-hidden', 'false');
+    trigger?.setAttribute('aria-expanded', 'true');
+    if (!isOverlayOpen('project-overlay')) {
+      document.body.style.overflow = 'hidden';
+    }
+    requestAnimationFrame(() => {
+      backdrop.classList.remove('opacity-0');
+      backdrop.classList.add('opacity-100');
+      panel.classList.remove('translate-x-full');
+      panel.classList.add('translate-x-0');
+      closeBtn?.focus();
+    });
+    return;
+  }
+
+  const wasOpen = !drawer.classList.contains('hidden');
+  trigger?.setAttribute('aria-expanded', 'false');
+  backdrop.classList.remove('opacity-100');
+  backdrop.classList.add('opacity-0');
+  panel.classList.remove('translate-x-0');
+  panel.classList.add('translate-x-full');
+
+  const finalizeClose = () => {
+    drawer.classList.add('hidden');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (!isOverlayOpen('project-overlay')) {
+      document.body.style.overflow = '';
+    }
+    if (!immediate && wasOpen && lastFocusedBeforeDrawer?.isConnected) {
+      lastFocusedBeforeDrawer.focus();
+    }
+    lastFocusedBeforeDrawer = null;
+  };
+
+  if (immediate || !wasOpen) {
+    finalizeClose();
+    return;
+  }
+
+  drawerCloseTimer = window.setTimeout(() => {
+    drawerCloseTimer = undefined;
+    finalizeClose();
+  }, 160);
 }
 
 function openHelp(show: boolean): void {
@@ -649,23 +754,36 @@ function isOverlayOpen(id: string): boolean {
 
 async function updateVisitorCount(): Promise<void> {
   const dock = document.getElementById('tui-bottom-dock');
-  const el = document.getElementById('visitorCount');
+  const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-visitor-count]'));
+  const el = document.getElementById('visitorCount') || targets[0];
   if (!dock || !el) return;
-  if (el.dataset.loaded === 'true' || el.dataset.loaded === 'pending') return;
+  if (el.dataset.loaded === 'true' || el.dataset.loaded === 'pending') {
+    if (el.dataset.loaded === 'true') {
+      targets.forEach((node) => {
+        if (node !== el) node.textContent = el.textContent;
+      });
+    }
+    return;
+  }
   el.dataset.loaded = 'pending';
   try {
     const endpoint = dock.dataset.isDev === 'true' ? 'get' : 'hit';
     const res = await fetch(`https://abacus.jsn.cam/${endpoint}/igloo/site-visits`);
     const data = (await res.json()) as { value?: number };
     if (typeof data.value === 'number') {
-      el.textContent = data.value.toLocaleString();
+      const formatted = data.value.toLocaleString();
+      targets.forEach((node) => {
+        node.textContent = formatted;
+      });
       el.dataset.loaded = 'true';
     } else {
       delete el.dataset.loaded;
     }
   } catch {
     delete el.dataset.loaded;
-    el.textContent = '-';
+    targets.forEach((node) => {
+      node.textContent = '-';
+    });
   }
 }
 
@@ -680,6 +798,10 @@ function handleKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
     if (isOverlayOpen('tui-boot-overlay')) {
       stopBoot();
+      return;
+    }
+    if (isDrawerOpen()) {
+      setDrawerOpen(false);
       return;
     }
     if (isOverlayOpen('tui-help-modal')) {
@@ -746,6 +868,26 @@ function handleKeydown(e: KeyboardEvent): void {
     return;
   }
 
+  // Trap Tab focus inside the mobile drawer when open
+  if (e.key === 'Tab' && isDrawerOpen()) {
+    const panel = document.getElementById('tui-mobile-drawer-panel');
+    if (panel) {
+      const focusables = getFocusableElements(panel);
+      if (focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+    return;
+  }
+
   // Trap Tab focus inside the help modal when open
   if (e.key === 'Tab' && isOverlayOpen('tui-help-modal')) {
     const modal = document.getElementById('tui-help-modal');
@@ -771,7 +913,7 @@ function handleKeydown(e: KeyboardEvent): void {
   if (isEditableTarget(e.target) && !pickerCommand) return;
 
   // Don't navigate behind modal overlays
-  if (isOverlayOpen('project-overlay') || isOverlayOpen('tui-boot-overlay')) return;
+  if (isOverlayOpen('project-overlay') || isOverlayOpen('tui-boot-overlay') || isDrawerOpen()) return;
 
   // Global help toggle
   if (e.key === '?') {
@@ -887,11 +1029,34 @@ function initShellOnce(): void {
 
   history = readSession<string[]>(HISTORY_KEY, []);
 
-  // Surface toggle button
+  // Surface toggle buttons (desktop header & mobile drawer)
   setTheme(currentTheme());
   setSurface(getSurface());
-  document.getElementById('tui-surface-toggle')?.addEventListener('click', () => {
-    setSurface(getSurface() === 'solid' ? 'glass' : 'solid');
+  const toggleSurface = () => setSurface(getSurface() === 'solid' ? 'glass' : 'solid');
+  document.getElementById('tui-surface-toggle')?.addEventListener('click', toggleSurface);
+  document.getElementById('tui-drawer-surface-toggle')?.addEventListener('click', toggleSurface);
+
+  // Mobile right-hand drawer controls
+  document.getElementById('tui-drawer-open')?.addEventListener('click', () => setDrawerOpen(true));
+  document.getElementById('tui-drawer-close')?.addEventListener('click', () => setDrawerOpen(false));
+  document.getElementById('tui-drawer-backdrop')?.addEventListener('click', () => setDrawerOpen(false));
+  document.querySelectorAll<HTMLAnchorElement>('[data-drawer-link="true"]').forEach((link) => {
+    link.addEventListener('click', () => setDrawerOpen(false, true));
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const choice = btn.dataset.themeChoice;
+      if (choice) setTheme(choice);
+    });
+  });
+
+  // Tap-to-top scroll indicator & tappable active filter pill
+  document.getElementById('tui-scroll-pct')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  document.getElementById('tui-filter-pill')?.addEventListener('click', () => {
+    applySearchFilter('');
+    hideOutput();
   });
 
   // Help modal controls
@@ -944,7 +1109,12 @@ function initShellOnce(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-quick-cmd]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const cmd = btn.dataset.quickCmd;
-      if (cmd) runCommand(cmd);
+      if (!cmd) return;
+      if (cmd === '/') {
+        focusPrompt('/');
+        return;
+      }
+      runCommand(cmd);
     });
   });
 
@@ -953,6 +1123,8 @@ function initShellOnce(): void {
     const positions = readSession<Record<string, number>>(SCROLL_KEY, {});
     positions[getCleanPath()] = window.scrollY;
     writeSession(SCROLL_KEY, positions);
+    setDrawerOpen(false, true);
+    showPromptBar(false);
     hideOutput();
     hideSuggestions();
     openHelp(false);
@@ -980,7 +1152,12 @@ function initShellOnce(): void {
 
   document.addEventListener('keydown', handleKeydown);
   window.addEventListener('scroll', updateScrollPct, { passive: true });
-  window.addEventListener('resize', updateScrollPct, { passive: true });
+  window.addEventListener('resize', () => {
+    updateScrollPct();
+    if (window.innerWidth >= 640 && isDrawerOpen()) {
+      setDrawerOpen(false, true);
+    }
+  }, { passive: true });
 }
 
 initShellOnce();

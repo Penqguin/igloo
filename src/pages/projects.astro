@@ -16,7 +16,10 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
         <span class="text-xs font-normal text-penguin-dim-text">({projects.length} items)</span>
       </h1>
       <p class="text-xs sm:text-sm text-penguin-muted mt-1">
-        Select a project tile to inspect details. Use <span class="text-penguin-orange">hjkl</span> / arrows, <span class="text-penguin-orange">Enter</span> for README.
+        <span class="sm:hidden">Tap a project tile to inspect details and README.</span>
+        <span class="hidden sm:inline">
+          Select a project tile to inspect details. Use <span class="text-penguin-orange">hjkl</span> / arrows, <span class="text-penguin-orange">Enter</span> for README.
+        </span>
       </p>
     </div>
     <span class="text-[11px] text-penguin-dim-text hidden sm:inline">
@@ -81,7 +84,7 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
     </div>
 
     <!-- Right: Live Details Pane -->
-    <aside class="tui-pane tui-pane-active p-4 sm:p-5 lg:sticky lg:top-12" id="project-details-pane" aria-live="polite">
+    <aside class="hidden lg:block tui-pane tui-pane-active p-4 sm:p-5 lg:sticky lg:top-12" id="project-details-pane" aria-live="polite">
       <span class="tui-pane-title" id="details-pane-title">details :: {initialProject.name}</span>
 
       <div class="flex items-center justify-between gap-2 mt-1 mb-3 text-xs">
@@ -262,7 +265,6 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
       }
     }
 
-    const detailsPane = document.getElementById('project-details-pane');
     const openSelectedReadme = () => {
       const name = projects[selectedIdx]?.name;
       if (name) {
@@ -277,20 +279,21 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
     try {
       savedName = sessionStorage.getItem(SEL_KEY);
     } catch {}
+    let matchedQuery = false;
     const preferred = queryName || savedName;
     if (preferred) {
       const found = projects.findIndex((p) => p.name.toLowerCase() === preferred.toLowerCase());
-      if (found >= 0) selectedIdx = found;
+      if (found >= 0) {
+        selectedIdx = found;
+        if (queryName) matchedQuery = true;
+      }
     }
 
     tiles.forEach((tile, idx) => {
       tile.addEventListener('click', () => {
         selectIndex(idx);
-        if (window.innerWidth < 1024 && detailsPane) {
-          const rect = detailsPane.getBoundingClientRect();
-          if (rect.top > window.innerHeight * 0.72) {
-            detailsPane.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
+        if (window.innerWidth < 1024) {
+          openSelectedReadme();
         }
       });
       tile.addEventListener('keydown', (e) => {
@@ -348,6 +351,19 @@ const projectsJson = JSON.stringify(projects).replace(/</g, '\\u003c');
     window.addEventListener('igloo:nav', onNav);
 
     selectIndex(selectedIdx);
+
+    if (matchedQuery && window.innerWidth < 1024 && !window.location.hash.startsWith('#readme=')) {
+      const openWhenReady = () => {
+        if (window.innerWidth < 1024 && !window.location.hash.startsWith('#readme=')) {
+          openSelectedReadme();
+        }
+      };
+      if ((window as unknown as { __iglooOverlayInit?: boolean }).__iglooOverlayInit) {
+        openWhenReady();
+      } else {
+        document.addEventListener('astro:page-load', openWhenReady, { once: true });
+      }
+    }
   }
 
   initProjectsPage();
