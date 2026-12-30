@@ -1013,6 +1013,12 @@ function handleKeydown(e: KeyboardEvent): void {
     return;
   }
 
+  if (e.key === 'e' && !e.repeat) {
+    const evt = new CustomEvent('igloo:nav', { detail: { action: 'expand' }, cancelable: true });
+    if (!window.dispatchEvent(evt)) e.preventDefault();
+    return;
+  }
+
   if (e.key === 'Enter') {
     const target = e.target as HTMLElement | null;
     if (target?.closest('a, button')) return;

@@ -30,14 +30,21 @@ const { images } = Astro.props;
       </span>
 
       <div class="photo-frame relative border border-penguin-border bg-penguin-bg-dark overflow-hidden mt-1">
-        <img
-          src={item.url}
-          width={item.width}
-          height={item.height}
-          alt={item.caption ?? `Photo ${idx + 1}`}
-          class="photo-original w-full h-auto block"
-          loading="lazy"
-        />
+        <button
+          type="button"
+          class="photo-expand block w-full cursor-zoom-in"
+          aria-label={`Expand ${item.caption ?? 'photo ' + (idx + 1)}`}
+          aria-haspopup="dialog"
+        >
+          <img
+            src={item.url}
+            width={item.width}
+            height={item.height}
+            alt={item.caption ?? `Photo ${idx + 1}`}
+            class="photo-original w-full h-auto block"
+            loading="lazy"
+          />
+        </button>
         <pre
           class="photo-ascii hidden absolute inset-0 text-penguin-cyan bg-penguin-bg-dark overflow-hidden font-mono select-text whitespace-pre"
           role="img"
@@ -63,9 +70,34 @@ const { images } = Astro.props;
   ))}
 </div>
 
+<dialog id="photo-viewer" aria-labelledby="photo-caption" class="m-auto bg-penguin-bg-dark text-penguin-fg border border-penguin-border">
+  <div class="flex items-center justify-between gap-3 pl-3 text-xs sm:text-sm">
+    <span id="photo-caption"></span>
+    <button type="button" class="min-h-11 px-3 text-penguin-cyan hover:text-penguin-orange cursor-pointer">[close]</button>
+  </div>
+  <img alt="" class="block min-h-0 w-full object-contain cursor-zoom-out" />
+</dialog>
+
 <style>
+  #photo-viewer[open] {
+    display: flex;
+    flex-direction: column;
+    width: max(18rem, calc((94dvh - 3rem) * var(--ratio)));
+    max-width: 96vw;
+    max-height: 94dvh;
+  }
+  #photo-viewer::backdrop {
+    background: rgb(0 0 0 / 85%);
+  }
+  :global(html:has(#photo-viewer[open])) {
+    overflow: hidden;
+  }
+
   .photo-frame {
     container-type: inline-size;
+  }
+  .photo-expand:has(.invisible) {
+    visibility: hidden;
   }
   .photo-ascii {
     /* Monospace glyphs are 0.6em wide. Fit the full grid to the image. */
@@ -91,6 +123,17 @@ const { images } = Astro.props;
 
     const tiles = Array.from(gallery.querySelectorAll<HTMLElement>('.photo-tile'));
     if (!tiles.length) return;
+
+    const viewer = document.querySelector<HTMLDialogElement>('#photo-viewer')!;
+    const expanded = viewer.querySelector('img')!;
+    const caption = viewer.querySelector('#photo-caption')!;
+    viewer.addEventListener('keydown', (event) => event.stopPropagation());
+    const closeButton = viewer.querySelector('button');
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer || event.target === expanded || event.target === closeButton) {
+        viewer.close();
+      }
+    });
 
     // Keep a lone final portrait from stretching across the entire gallery.
     const last = tiles[tiles.length - 1];
@@ -171,12 +214,23 @@ const { images } = Astro.props;
       }
     }
 
+    function expandPhoto(tile: HTMLElement) {
+      const photo = tile.querySelector<HTMLImageElement>('.photo-original')!;
+      expanded.src = photo.currentSrc || photo.src;
+      expanded.alt = photo.alt;
+      viewer.style.setProperty('--ratio', tile.style.getPropertyValue('--ratio'));
+      caption.textContent = photo.alt;
+      viewer.showModal();
+    }
+
     tiles.forEach((tile, idx) => {
-      tile.addEventListener('focus', () => selectTile(idx));
+      tile.addEventListener('focusin', () => selectTile(idx));
       tile.addEventListener('click', (e) => {
         selectTile(idx);
         const target = e.target as HTMLElement;
-        if (target.closest('.photo-ascii-btn')) {
+        if (target.closest('.photo-expand')) {
+          expandPhoto(tile);
+        } else if (target.closest('.photo-ascii-btn')) {
           toggleAscii(tile);
         }
       });
@@ -197,6 +251,9 @@ const { images } = Astro.props;
           ev.preventDefault();
           selectTile(next, true);
         }
+      } else if (action === 'expand') {
+        ev.preventDefault();
+        expandPhoto(tiles[selected]);
       } else if (action === 'enter') {
         ev.preventDefault();
         toggleAscii(tiles[selected]);
